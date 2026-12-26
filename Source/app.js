@@ -458,13 +458,15 @@ function showAdminError(err, prefix = 'Gagal menyimpan') {
     const rawMsg = typeof err === 'string' ? err : (err?.message || 'Terjadi kesalahan.');
     let hint = '';
     if (/permission denied for table/i.test(rawMsg)) {
-        hint = ' — Jalankan ulang supabase-setup.sql terbaru di SQL Editor Supabase (sudah ditambahkan GRANT akses ke role anon & authenticated).';
+        hint = ' — Jalankan ulang supabase-setup.sql terbaru di SQL Editor Supabase.';
     } else if (/row-level security/i.test(rawMsg)) {
-        hint = ' — Pastikan sudah login dengan email admin (rifanahmad1457@gmail.com) dan supabase-setup.sql sudah di-Run ulang dengan email tersebut.';
-    } else if (/does not exist|schema cache/i.test(rawMsg)) {
-        hint = ' — Tabel belum ada di Supabase. Buka SQL Editor di Supabase dan Run isi file supabase-setup.sql.';
+        hint = ' — Pastikan sudah login dengan email admin (rifanahmad1457@gmail.com) dan cek RLS Policy di Table / Storage -> portfolio-images.';
     } else if (/bucket/i.test(rawMsg)) {
-        hint = ' — Storage bucket portfolio-images belum ada. Jalankan supabase-setup.sql di SQL Editor Supabase.';
+        hint = ' — Bucket Storage "portfolio-images" belum ada. Jalankan supabase-setup.sql atau buat bucket Public bernama "portfolio-images" di menu Storage Supabase.';
+    } else if (/column .* does not exist|does not exist|schema cache/i.test(rawMsg)) {
+        hint = ' — Struktur tabel Supabase belum update (kolom tools / tabel achievements). Copy & Run ulang supabase-setup.sql di SQL Editor Supabase.';
+    } else if (/payload too large|maximum allowed size/i.test(rawMsg)) {
+        hint = ' — Ukuran gambar terlalu besar. Kompres/perkecil ukuran file terlebih dahulu.';
     }
     const fullText = `${prefix}: ${rawMsg}${hint}`;
     console.error('[Admin Error]', err);
@@ -485,13 +487,27 @@ function clearAdminError() {
 
 async function uploadImageToSupabase(file, folder) {
     if (!supabaseClient || !file) return null;
+
+    if (file.size > 10 * 1024 * 1024) {
+        throw new Error('Ukuran file maksimal 10 MB.');
+    }
+
+    const { data: sessionData } = await supabaseClient.auth.getSession();
+    if (!sessionData?.session) {
+        throw new Error('Sesi login habis. Silakan Sign Out lalu Login ulang.');
+    }
+
     const bucket = getPortfolioConfig().STORAGE_BUCKET || 'portfolio-images';
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
     const filePath = `${folder}/${Date.now()}-${safeName}`;
 
     const { error: uploadError } = await supabaseClient.storage
         .from(bucket)
-        .upload(filePath, file, { upsert: true });
+        .upload(filePath, file, {
+            cacheControl: '3600',
+            upsert: false,
+            contentType: file.type || undefined
+        });
 
     if (uploadError) {
         throw uploadError;

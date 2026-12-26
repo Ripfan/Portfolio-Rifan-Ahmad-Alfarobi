@@ -194,7 +194,8 @@ drop policy if exists "Admin update portfolio images" on storage.objects;
 create policy "Admin update portfolio images"
     on storage.objects for update
     to authenticated
-    using (bucket_id = 'portfolio-images' and public.is_portfolio_admin());
+    using (bucket_id = 'portfolio-images' and public.is_portfolio_admin())
+    with check (bucket_id = 'portfolio-images' and public.is_portfolio_admin());
 
 drop policy if exists "Admin delete portfolio images" on storage.objects;
 create policy "Admin delete portfolio images"
