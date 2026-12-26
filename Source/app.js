@@ -214,9 +214,14 @@ function isSupabaseConfigured() {
 
 function createSupabaseClientIfReady() {
     if (!isSupabaseConfigured()) return null;
-    const cfg = getPortfolioConfig();
-    const cleanUrl = cfg.SUPABASE_URL.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
-    return window.supabase.createClient(cleanUrl, cfg.SUPABASE_ANON_KEY);
+    try {
+        const cfg = getPortfolioConfig();
+        const cleanUrl = cfg.SUPABASE_URL.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+        return window.supabase.createClient(cleanUrl, cfg.SUPABASE_ANON_KEY);
+    } catch (e) {
+        console.warn('Supabase init failed, falling back to local mode:', e);
+        return null;
+    }
 }
 
 const supabaseClient = createSupabaseClientIfReady();
@@ -378,9 +383,13 @@ async function fetchPortfolioFromSupabase() {
             supabaseClient.from('achievements').select('*').order('created_at', { ascending: true })
         ]);
 
+        const adminVisible = !document.getElementById('adminView')?.classList.contains('hidden');
+
         if (expRes.error || skillRes.error || projRes.error) {
             console.warn('Supabase fetch error:', expRes.error || skillRes.error || projRes.error);
-            showAdminError(expRes.error || skillRes.error || projRes.error, 'Gagal mengambil data dari Supabase');
+            if (adminVisible) {
+                showAdminError(expRes.error || skillRes.error || projRes.error, 'Gagal mengambil data dari Supabase');
+            }
             return;
         }
 
@@ -388,21 +397,36 @@ async function fetchPortfolioFromSupabase() {
             console.warn('Achievements table not ready yet:', achRes.error.message);
         }
 
+        const expRows = expRes.data || [];
+        const skillRows = skillRes.data || [];
+        const projRows = projRes.data || [];
+        const achRows = achRes.error ? [] : (achRes.data || []);
+
+        // If Supabase has not been seeded yet at all, keep DEFAULT_PORTFOLIO_DATA on public view
+        const totalRows = expRows.length + skillRows.length + projRows.length + achRows.length;
+        if (totalRows === 0) {
+            if (adminVisible) {
+                portfolioData = { experiences: [], skills: [], projects: [], achievements: [] };
+                renderAdminAll();
+            }
+            return;
+        }
+
         portfolioData = {
-            experiences: (expRes.data || []).map((row) => ({
+            experiences: expRows.map((row) => ({
                 id: row.id,
                 category: row.category,
                 year: row.year,
                 title: row.title,
                 subtitle: row.subtitle
             })),
-            skills: (skillRes.data || []).map((row) => ({
+            skills: skillRows.map((row) => ({
                 id: row.id,
                 name: row.name,
                 desc: row.description,
                 icon: row.icon || ''
             })),
-            projects: (projRes.data || []).map((row) => ({
+            projects: projRows.map((row) => ({
                 id: row.id,
                 category: row.category,
                 title: row.title,
@@ -413,7 +437,7 @@ async function fetchPortfolioFromSupabase() {
             })),
             achievements: achRes.error
                 ? (portfolioData.achievements || [])
-                : (achRes.data || []).map((row) => ({
+                : achRows.map((row) => ({
                       id: row.id,
                       category: row.category,
                       title: row.title,

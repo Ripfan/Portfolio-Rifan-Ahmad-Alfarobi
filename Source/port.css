@@ -28,12 +28,14 @@ main[id] {
 
 html {
     scroll-behavior: smooth;
+    overflow-x: clip;
 }
 
 body {
     background-color: #ffffff;
     color: var(--text-dark);
-    overflow-x: hidden;
+    overflow-x: clip;
+    width: 100%;
 }
 
 .hidden {
@@ -2521,6 +2523,9 @@ body {
     }
 
     .project-filter-bar {
+        display: flex;
+        width: 100%;
+        max-width: 100%;
         flex-wrap: nowrap;
         justify-content: flex-start;
         overflow-x: auto;
