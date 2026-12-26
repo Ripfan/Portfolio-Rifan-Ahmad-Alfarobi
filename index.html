@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,358 +7,734 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="Source/port.css">
 </head>
 <body>
 
-    <header class="navbar">
-        <a href="#" class="logo-section">
-            <div class="logo-circle">
-                <img src="Source/poto/ripfan.png" alt="Logo">
-            </div>
-            <span class="logo-text">Ripan</span>
-        </a>
+    <!-- ================= PORTFOLIO PUBLIC VIEW ================= -->
+    <div id="portfolioView">
+        <!-- Floating Pill Navbar -->
+        <header class="navbar-wrapper">
+            <div class="navbar" id="mainNavbar">
+                <div class="profile-menu-anchor">
+                    <button type="button" class="logo-section" id="profileTrigger" onclick="handleProfileClick()" title="Klik untuk Login / Menu Akun">
+                        <div class="logo-circle" id="navAvatar">
+                            <!-- Diisi via JS: kosong saat logged out, foto saat logged in -->
+                        </div>
+                        <span class="logo-text" id="navUsername">Rifan</span>
+                    </button>
 
-        <i class="fa-solid fa-bars hamburger-icon" onclick="toggleMenu()"></i>
+                    <!-- Profile Dropdown (Muncul setelah Login) -->
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="dropdown-user-header">
+                            <div class="dropdown-avatar" id="dropdownAvatar"></div>
+                            <div class="dropdown-user-info">
+                                <div class="dropdown-name-row">
+                                    <span class="dropdown-name" id="dropdownName">Rifan</span>
+                                    <span class="dropdown-role-badge hidden" id="dropdownRoleBadge">Admin</span>
+                                </div>
+                                <span class="dropdown-email" id="dropdownEmail">rifanahmad1457@gmail.com</span>
+                            </div>
+                        </div>
 
-        <nav class="nav-links" id="navMenu">
-            <a href="#" class="nav-link">Home</a>
-            <a href="#profil" class="nav-link">Profil</a>
-            <a href="#experiences" class="nav-link">Experiences</a>
-            <a href="#skills" class="nav-link">Skills</a>
-            <a href="#project" class="nav-link">Project</a>
-        </nav>
-    </header>
+                        <div id="dropdownQuickSwitch" class="dropdown-quick-switch hidden"></div>
 
-    <main class="hero-section">
-        <div class="profile-avatar">
-            <img src="Source/poto/Gemini_Generated_Image_t41exmt41exmt41e.png" alt="Foto Profil Rifan">
-        </div>
+                        <div class="dropdown-menu-list">
+                            <button type="button" class="dropdown-item hidden" id="dropdownAdminBtn" onclick="openAdminDashboard()">
+                                <span class="dropdown-item-icon"><i class="fa-solid fa-sliders"></i></span>
+                                <span>Dashboard Admin</span>
+                            </button>
+                            <button type="button" class="dropdown-item" onclick="openAddAccount()">
+                                <span class="dropdown-item-icon"><i class="fa-solid fa-user-plus"></i></span>
+                                <span>Tambahkan akun</span>
+                            </button>
+                        </div>
 
-        <h1 class="hero-title">Hi! I’m Rifan</h1>
-        <p class="hero-subtitle">Designer Graphic</p>
+                        <div class="dropdown-separator"></div>
 
-        <a href="#profil" class="btn-more">More</a>
-    </main>
-    </section>
-
-    <section id="profil" class="about-section">
-        <div class="about-container">
-            <h2 class="about-title">Hello I’m Rifan</h2>
-            
-            <p class="about-text">
-                I’m a student at Semarang State University in the Physics major program, a passionate graphic designer with experience in creating various types of visual designs, including posters, social media content, and promotional graphics. I enjoy transforming ideas into visually appealing and meaningful designs through effective visual communication. As a fast learner and detail-oriented individual, I am always eager to improve my creative and technical skills while keeping up with the latest design trends. I am committed to delivering high-quality work and collaborating with others to create impactful and innovative design solutions.
-            </p>
-
-            <div class="social-links">
-                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=rifanahmad.a57@gmail.com" target="_blank" title="Email">
-                    <i class="fa-solid fa-envelope"></i>
-                </a>
-
-                <a href="https://www.instagram.com/rifan_alfarobi" target="_blank" title="Instagram">
-                    <i class="fa-brands fa-instagram"></i>
-                </a>
-
-                <a href="https://wa.me/6282316571327" target="_blank" title="WhatsApp">
-                    <i class="fa-brands fa-whatsapp"></i>
-                </a>
-
-                <a href="https://www.linkedin.com/in/rifan-ahmad-alfarobi-687539378" target="_blank" title="LinkedIn">
-                    <i class="fa-brands fa-linkedin"></i>
-                </a>
-            </div>
-
-            <a href="#" target="_blank" class="btn-resume">Resume</a>
-        </div>
-    </section>
-    <section id="experiences" class="experience-section">
-        <h2 class="exp-main-title">Experiences</h2>
-
-        <div class="exp-container">
-
-            <div class="exp-group">
-                <div class="exp-category-pill">Education</div>
-                <div class="exp-grid">
-                    <div class="exp-item">
-                        <span class="exp-year-badge">2022 - 2025</span>
-                        <h3 class="exp-title">SMA IT Nuurusshidiiq</h3>
-                        <p class="exp-subtitle">Science Program</p>
+                        <button type="button" class="dropdown-item dropdown-signout" onclick="handleLogout()">
+                            <span class="dropdown-item-icon signout"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
+                            <span>Sign Out</span>
+                        </button>
                     </div>
-                    <div class="exp-item">
-                        <span class="exp-year-badge">2025 - Now</span>
-                        <h3 class="exp-title">Universitas Negeri Semarang</h3>
-                        <p class="exp-subtitle">Physics Major</p>
+                </div>
+
+                <button type="button" class="hamburger-icon" id="hamburgerBtn" onclick="toggleMenu()" aria-label="Toggle Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <nav class="nav-links" id="navMenu">
+                    <a href="#home" class="nav-link" onclick="closeMobileMenu()">Home</a>
+                    <a href="#profil" class="nav-link" onclick="closeMobileMenu()">Profil</a>
+                    <a href="#experiences" class="nav-link" onclick="closeMobileMenu()">Experiences</a>
+                    <a href="#achievements" class="nav-link" onclick="closeMobileMenu()">Achievements</a>
+                    <a href="#project" class="nav-link" onclick="closeMobileMenu()">Project</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 1. Hero Section -->
+        <main id="home" class="hero-section">
+            <div class="hero-container">
+                <div class="hero-text-col">
+                    <h1 class="hero-title">Hi! I’m Rifan</h1>
+                    <p class="hero-subtitle">Designer Graphic</p>
+                    <a href="#profil" class="btn-more">More</a>
+                </div>
+
+                <div class="hero-mascot-col">
+                    <div class="robot-wrapper">
+                        <svg class="robot-svg" viewBox="0 0 320 380" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Rifan Robot Mascot">
+                            <defs>
+                                <filter id="robotShadow" x="-15%" y="-10%" width="130%" height="130%">
+                                    <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#070342" flood-opacity="0.16"/>
+                                </filter>
+                            </defs>
+                            <!-- Ground shadow -->
+                            <ellipse class="robot-ground-shadow" cx="160" cy="348" rx="76" ry="18" fill="#B8BCC8" opacity="0.75"/>
+                            <!-- Floating Robot Group -->
+                            <g class="robot-body-float" filter="url(#robotShadow)">
+                                <!-- Antenna -->
+                                <rect x="262" y="34" width="6" height="54" rx="3" fill="#FFFFFF"/>
+                                <!-- Top head knob -->
+                                <rect x="130" y="32" width="60" height="18" rx="9" fill="#FFFFFF"/>
+                                <!-- Left & Right Ear Pods -->
+                                <rect x="44" y="88" width="28" height="54" rx="14" fill="#071036"/>
+                                <rect x="248" y="88" width="28" height="54" rx="14" fill="#071036"/>
+                                <!-- Head Outer Shell -->
+                                <ellipse cx="160" cy="115" rx="98" ry="74" fill="#FFFFFF"/>
+                                <!-- Face Screen -->
+                                <ellipse cx="160" cy="115" rx="80" ry="56" fill="#060A1E"/>
+                                <!-- Eyes -->
+                                <rect x="116" y="82" width="28" height="36" rx="12" fill="#829FE8"/>
+                                <rect x="176" y="82" width="28" height="36" rx="12" fill="#829FE8"/>
+                                <!-- Smile -->
+                                <path d="M122 128 C122 128 160 128 198 128 C196 149 178 160 160 160 C142 160 124 149 122 128 Z" fill="#829FE8"/>
+                                <!-- Left Arm -->
+                                <ellipse cx="66" cy="242" rx="19" ry="44" transform="rotate(34 66 242)" fill="#FFFFFF"/>
+                                <!-- Right Waving Arm -->
+                                <ellipse class="robot-wave-arm" cx="250" cy="200" rx="19" ry="44" transform="rotate(32 250 200)" fill="#FFFFFF"/>
+                                <!-- Torso -->
+                                <ellipse cx="160" cy="256" rx="60" ry="72" fill="#FFFFFF"/>
+                                <!-- Inner Core -->
+                                <ellipse cx="160" cy="256" rx="37" ry="50" fill="#0A1238"/>
+                            </g>
+                        </svg>
                     </div>
                 </div>
             </div>
+        </main>
 
-            <div class="exp-group">
-                <div class="exp-category-pill">Organization</div>
-                <div class="exp-grid">
-                    <div class="exp-item">
-                        <span class="exp-year-badge">2026 - Now</span>
-                        <h3 class="exp-title">Forum Mahasiswa Islam</h3>
-                        <p class="exp-subtitle">Staff HUJANMED</p>
-                    </div>
-                    <div class="exp-item">
-                        <span class="exp-year-badge">2026 - Now</span>
-                        <h3 class="exp-title">IMM HOS Tjokroaminoto</h3>
-                        <p class="exp-subtitle">Staff RPK</p>
-                    </div>
-                    <div class="exp-item">
-                        <span class="exp-year-badge">2025-2026</span>
-                        <h3 class="exp-title">Internship BEM FMIPA UNNES</h3>
-                        <p class="exp-subtitle">Internship Departemen Media dan Informasi</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section id="skills" class="skills-section">
-        <h2 class="skills-main-title">Skills</h2>
+        <!-- 2. Profil / About Section (termasuk Skills Pills) -->
+        <section id="profil" class="about-section">
+            <div class="about-container">
+                <h2 class="about-title">Hello I’m Rifan</h2>
 
-        <div class="skills-grid">
-            <div class="skill-card">
-                <div class="skill-header">
-                    <img src="Source/poto/canvaaa.png" alt="Canva" class="skill-icon">
-                    <h3 class="skill-name">Canva</h3>
-                </div>
-                <hr class="skill-line">
-                <p class="skill-desc">
-                    Used to create social media content, presentations, posters, and marketing materials. Capable of producing clean and engaging designs with an efficient workflow.
+                <p class="about-text">
+                    I’m a student at Semarang State University in the Physics major program, a passionate graphic designer with experience in creating various types of visual designs, including posters, social media content, and promotional graphics. I enjoy transforming ideas into visually appealing and meaningful designs through effective visual communication. As a fast learner and detail-oriented individual, I am always eager to improve my creative and technical skills while keeping up with the latest design trends. I am committed to delivering high-quality work and collaborating with others to create impactful and innovative design solutions.
                 </p>
+
+                <div class="about-actions-row">
+                    <div class="social-links">
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=rifanahmad.a57@gmail.com" target="_blank" title="Email">
+                            <i class="fa-solid fa-envelope"></i>
+                        </a>
+                        <a href="https://www.instagram.com/rifan_alfarobi" target="_blank" title="Instagram">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/6282316571327" target="_blank" title="WhatsApp">
+                            <i class="fa-brands fa-whatsapp"></i>
+                        </a>
+                        <a href="https://www.linkedin.com/in/rifan-ahmad-alfarobi-687539378" target="_blank" title="LinkedIn">
+                            <i class="fa-brands fa-linkedin"></i>
+                        </a>
+                    </div>
+                    <a href="Source/poto/CV Rifan Ahmad Alfarobi.pdf" target="_blank" class="btn-resume">Resume</a>
+                </div>
+
+                <div class="about-skills-block">
+                    <h3 class="about-skills-title">Skills</h3>
+                    <div class="skills-pills-list" id="skillsContainer"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Experiences Section (Rendered Dynamically) -->
+        <section id="experiences" class="experience-section">
+            <div class="section-header-center">
+                <div class="about-header-badge">Career &amp; Education</div>
+                <h2 class="exp-main-title">Experiences</h2>
+            </div>
+            <div class="exp-container" id="experiencesContainer"></div>
+        </section>
+
+        <!-- 4. Achievements Section (Rendered Dynamically) -->
+        <section id="achievements" class="achievements-section">
+            <div class="section-header-center">
+                <div class="about-header-badge">Certifications &amp; Awards</div>
+                <h2 class="achievements-main-title">Achievements</h2>
+            </div>
+            <div class="achievements-container" id="achievementsContainer"></div>
+        </section>
+
+        <!-- 5. Project Section (Rendered Dynamically) -->
+        <section id="project" class="project-section">
+            <div class="section-header-center">
+                <div class="about-header-badge">Selected Works</div>
+                <h2 class="project-main-title">Project</h2>
             </div>
 
-            <div class="skill-card">
-                <div class="skill-header">
-                    <img src="Source/poto/coreellll-removebg-preview.png" alt="Coreldraw" class="skill-icon">
-                    <h3 class="skill-name">Coreldraw</h3>
-                </div>
-                <hr class="skill-line">
-                <p class="skill-desc">
-                    Used as the primary software for print design. Experienced in creating production-ready designs for ID cards, lanyards, banners, T-shirts, certificates, and other printed materials.
-                </p>
-            </div>
+            <div class="project-filter-bar" id="projectFilterBar"></div>
+            <div class="project-grid-container" id="projectsContainer"></div>
+        </section>
 
-            <div class="skill-card">
-                <div class="skill-header">
-                    <img src="Source/poto/ps-removebg-preview.png" alt="Photoshop" class="skill-icon">
-                    <h3 class="skill-name">Photoshop</h3>
-                </div>
-                <hr class="skill-line">
-                <p class="skill-desc">
-                    Used for photo editing, image manipulation, and poster design. Capable of creating visually appealing promotional materials and enhancing images for digital and print media.
-                </p>
-            </div>
+        <!-- Project Detail Modal -->
+        <div id="projectModal" class="modal-overlay" onclick="handleModalBackdropClick(event)">
+            <div class="modal-content modal-detail-card">
+                <button type="button" class="modal-close" onclick="closeModal()" aria-label="Tutup">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
 
-            <div class="skill-card">
-                <div class="skill-header">
-                    <img src="Source/poto/figmaaa-removebg-preview.png" alt="Figma" class="skill-icon">
-                    <h3 class="skill-name">Figma</h3>
+                <div class="modal-detail-grid">
+                    <div class="modal-image-box">
+                        <img id="modalImg" src="" alt="">
+                    </div>
+
+                    <div class="modal-info-col">
+                        <div class="modal-info-group">
+                            <h3 class="modal-info-heading">Judul</h3>
+                            <p id="modalTitle" class="modal-info-text">Judul Project</p>
+                        </div>
+
+                        <div class="modal-info-group">
+                            <h3 class="modal-info-heading">Deskripsi</h3>
+                            <p id="modalDesc" class="modal-info-text">Deskripsi Project</p>
+                        </div>
+
+                        <div class="modal-info-group">
+                            <h3 class="modal-info-heading">Detail</h3>
+                            <p class="modal-meta-item"><strong>Tools:</strong> <span id="modalTools">-</span></p>
+                            <p class="modal-meta-item"><strong>Role:</strong> <span id="modalRole">-</span></p>
+                        </div>
+
+                        <div class="modal-nav-controls">
+                            <button type="button" class="modal-nav-btn" onclick="prevProject()" title="Sebelumnya">
+                                <i class="fa-solid fa-chevron-left"></i>
+                            </button>
+                            <span id="modalCounter" class="modal-counter">1 / 1</span>
+                            <button type="button" class="modal-nav-btn" onclick="nextProject()" title="Berikutnya">
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <hr class="skill-line">
-                <p class="skill-desc">
-                    Used for UI/UX design, web layouts, and poster creation. Experienced in designing responsive interfaces with a focus on usability and visual consistency.
-                </p>
             </div>
         </div>
-    </section>
-    <section id="project" class="project-section">
-        <h2 class="project-main-title">Project</h2>
 
-        <div class="project-container">
-            <a href="#" class="project-card" onclick="openCategory('logo'); return false;">
-                <i class="fa-solid fa-pen-nib project-icon"></i>
-                <span class="project-name">Logo</span>
-            </a>
+        <!-- Footer -->
+        <footer class="footer-section">
+            <h2 class="footer-title">Let’s Collaborate</h2>
 
-            <a href="#" class="project-card" onclick="openCategory('socialMedia'); return false;">
-                <i class="fa-brands fa-instagram project-icon"></i>
-                <span class="project-name">Social Media</span>
-            </a>
-
-            <a href="#" class="project-card" onclick="openCategory('poster'); return false;">
-                <i class="fa-solid fa-file-image project-icon"></i>
-                <span class="project-name">Poster</span>
-            </a>
-
-            <a href="#" class="project-card" onclick="openCategory('printDesign'); return false;">
-                <i class="fa-solid fa-pen-ruler project-icon"></i>
-                <span class="project-name">Print Design</span>
-            </a>
-
-            <a href="#" class="project-card" onclick="openCategory('webDesign'); return false;">
-                <i class="fa-solid fa-window-maximize project-icon"></i>
-                <span class="project-name">Web Design</span>
-            </a>
-        </div>
-    </section>
-
-    <div id="projectModal" class="modal-overlay">
-        <div class="modal-content">
-            <i class="fa-solid fa-xmark modal-close" onclick="closeModal()"></i>
-
-            <i class="fa-solid fa-caret-left nav-arrow left-arrow" onclick="prevProject()"></i>
-            <i class="fa-solid fa-caret-right nav-arrow right-arrow" onclick="nextProject()"></i>
-
-            <div class="modal-image-box">
-                <img id="modalImg" src="" alt="">
+            <div class="footer-links">
+                <a href="#home">Home</a> <span class="divider">|</span>
+                <a href="#profil">Profil</a> <span class="divider">|</span>
+                <a href="#experiences">Exp</a> <span class="divider">|</span>
+                <a href="#achievements">Achievements</a> <span class="divider">|</span>
+                <a href="#project">Project</a>
             </div>
-            <h2 id="modalTitle" class="modal-title">Judul</h2>
-            <p id="modalDesc" class="modal-desc">Deskripsi</p>
 
-            <div class="modal-footer">
-                <span id="modalRole" class="modal-role">ROLE</span>
+            <div class="footer-socials">
+                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=rifanahmad.a57@gmail.com" target="_blank"><i class="fa-solid fa-envelope"></i></a>
+                <a href="https://www.instagram.com/rifan_alfarobi" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://wa.me/6282316571327" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="https://www.linkedin.com/in/rifan-ahmad-alfarobi-687539378" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+
+            <hr class="footer-line">
+            <p class="footer-copyright">Copyright 2026</p>
+        </footer>
+    </div>
+
+    <!-- ================= LOGIN / TAMBAH AKUN VIEW ================= -->
+    <div id="loginView" class="login-view hidden" onclick="handleAuthBackdropClick(event)">
+        <div class="login-card">
+            <div class="login-left-panel">
+                <button type="button" class="login-back-btn" onclick="closeLoginView()" title="Kembali ke Portfolio">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Kembali</span>
+                </button>
+                <div class="login-mascot-box">
+                    <svg class="login-robot-svg" viewBox="0 0 320 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="258" y="28" width="6" height="54" rx="3" fill="#FFFFFF"/>
+                        <rect x="130" y="26" width="60" height="18" rx="9" fill="#FFFFFF"/>
+                        <rect x="44" y="82" width="28" height="54" rx="14" fill="#071036"/>
+                        <rect x="248" y="82" width="28" height="54" rx="14" fill="#071036"/>
+                        <ellipse cx="160" cy="109" rx="98" ry="74" fill="#FFFFFF"/>
+                        <ellipse cx="160" cy="109" rx="80" ry="56" fill="#060A1E"/>
+                        <rect x="116" y="76" width="28" height="36" rx="12" fill="#829FE8"/>
+                        <rect x="176" y="76" width="28" height="36" rx="12" fill="#829FE8"/>
+                        <path d="M122 122 C122 122 160 122 198 122 C196 143 178 154 160 154 C142 154 124 143 122 122 Z" fill="#829FE8"/>
+                        <ellipse cx="66" cy="236" rx="19" ry="44" transform="rotate(34 66 236)" fill="#FFFFFF"/>
+                        <ellipse cx="254" cy="236" rx="19" ry="44" transform="rotate(-34 254 236)" fill="#FFFFFF"/>
+                        <ellipse cx="160" cy="250" rx="60" ry="72" fill="#FFFFFF"/>
+                        <ellipse cx="160" cy="250" rx="37" ry="50" fill="#0A1238"/>
+                    </svg>
+                </div>
+                <div class="login-brand-caption">
+                    <strong>Rifan Portfolio</strong>
+                    <span>Graphic Design &amp; Visual Works</span>
+                </div>
+            </div>
+
+            <div class="login-right-panel">
+                <div class="login-header">
+                    <h2 id="authHeading">Masuk ke Akun</h2>
+                    <p id="authSubheading">Gunakan email atau akun Google yang terdaftar</p>
+                </div>
+
+                <form id="loginForm" class="auth-form" onsubmit="handleLoginSubmit(event)">
+                    <div class="auth-field">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="nama@email.com" autocomplete="email" required>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="loginPassword">Password</label>
+                        <div class="password-input-wrap">
+                            <input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="current-password" required>
+                            <button type="button" class="toggle-password-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Toggle password">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="auth-options">
+                        <label class="remember-label">
+                            <input type="checkbox" id="rememberMe" checked>
+                            <span>Ingat saya</span>
+                        </label>
+                        <a href="#" class="forgot-link" onclick="showLoginHint(event)">Lupa password?</a>
+                    </div>
+
+                    <div id="authErrorMsg" class="auth-error hidden"></div>
+
+                    <button type="submit" class="btn-auth-primary" id="loginSubmitBtn">Masuk</button>
+
+                    <div class="auth-or-divider"><span>atau</span></div>
+
+                    <button type="button" class="btn-auth-google" onclick="handleGoogleLogin()">
+                        <svg class="google-g-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+                        </svg>
+                        <span>Lanjutkan dengan Google</span>
+                    </button>
+                </form>
             </div>
         </div>
     </div>
 
-    <script>
-        // Deteksi Scroll untuk Mengubah Warna Navbar
-        window.addEventListener('scroll', function() {
-            const navbar = document.querySelector('.navbar');
-            
-            // Jika posisi scroll lebih dari 80px (keluar dari hero puncak)
-            if (window.scrollY > 80) {
-                navbar.classList.add('scrolled'); // Pasang background biru
-            } else {
-                navbar.classList.remove('scrolled'); // Balik transparan
-            }
-        });
-        // DATA SETIAP KATEGORI (Silakan isi/tambah karya di masing-masing kategori)
-        const categoriesData = {
-            logo: [
-                { title: "Logo Angkatan", desc: "Desain logo angkatan Pondok Pesantren.", ROLE: "Logo Designer", img: "Source/poto/65c776c1-166b-401f-be01-d2d8b76c4100-1.webp" },
-            ],
-            socialMedia: [
-                { title: "Organigram Design", desc: "Konten desain feeds Instagram untuk perkenalan guru SD IT Al-Furqan.", ROLE: "Design Graphic", img: "Source/poto/organigram sd (3).webp" },
-                { title: "Instagram post", desc: "Konten feeds pada Instagram FMI UNNES.", ROLE: "Design Graphic", img: "Source/poto/FMI KONSEP(9).webp" }
-            ],
-            poster: [
-                { title: "Infografis Pendidikan", desc: "Infografis pendidikan tentang bahaya merokok.", ROLE: "Graphic Designer", img: "Source/poto/Uji kadar CO, CO2 dan HC.webp" },
-                { title: "infografis Lingkungan", desc: "Infografis tentang konservasi.", ROLE: "Graphic Designer", img: "Source/poto/Add a heading(2).webp" },
-                { title: "Poster Kegiatan", desc: "Poster kegiatan diskusi Ikatan Mahasiswa Muhammadiyah.", ROLE: "Graphic Designer", img: "Source/poto/Trilogi Trikoda IMM sebagai Fondasi Kader dalam Menjawab Tantangan Zaman(3).webp" },
-                { title: "Poster Lomba", desc: "Poster tentang Doom Scrolling.", ROLE: "Graphic Designer", img: "Source/poto/doom scrl peenge jepege.webp" },
-                { title: "Poster Lomba", desc: "Poster tentang Pentingnya Literasi.", ROLE: "Graphic Designer", img: "Source/poto/RIfan Ahmad Alfarobi_Book and Literacy.webp" }
-            ],
-            printDesign: [
-                { title: "ID Card & Lanyard", desc: "Desain ID Card dan tali lanyard internship BEM FMIPA UNNES.", ROLE: "Design Graphic", img: "Source/poto/Lanyard FP (1).webp" },
-                { title: "Desain Merchandise Kaos", desc: "Desain Kaos bertema anime.", ROLE: "Design Graphic", img: "Source/poto/kaos ado.webp" }
-            ],
-            webDesign: [
-                { title: "Landing Page Portfolio", desc: "Desain landing page untuk portofolio pribadi.", ROLE: "UI/UX Designer", img: "Source/poto/homepage fix (2).webp" }
-            ]
-        };
+    <!-- ================= ADMIN DASHBOARD VIEW ================= -->
+    <div id="adminView" class="admin-view hidden">
+        <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" onclick="closeAdminSidebar()"></div>
+        <div class="admin-shell">
+            <!-- Left Sidebar -->
+            <aside class="admin-sidebar" id="adminSidebar">
+                <button type="button" class="admin-sidebar-close" onclick="closeAdminSidebar()" aria-label="Tutup Menu">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="admin-brand-box">
+                    <div class="admin-brand-icon">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                </div>
 
-        let currentCategory = 'logo';
-        let currentIndex = 0;
+                <nav class="admin-nav">
+                    <button type="button" class="admin-nav-item active" data-tab="overview" onclick="switchAdminTab('overview')">
+                        <i class="fa-solid fa-table-columns"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="experiences" onclick="switchAdminTab('experiences')">
+                        <i class="fa-solid fa-briefcase"></i>
+                        <span>Experiences</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="skills" onclick="switchAdminTab('skills')">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Skills</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="achievements" onclick="switchAdminTab('achievements')">
+                        <i class="fa-solid fa-award"></i>
+                        <span>Achievements</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" data-tab="projects" onclick="switchAdminTab('projects')">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>Projects</span>
+                    </button>
+                    <button type="button" class="admin-nav-item" onclick="closeAdminDashboard()">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>Lihat Portfolio</span>
+                    </button>
+                </nav>
 
-        // Fungsi Buka Pop-Up berdasarkan Kategori yang diklik
-        function openCategory(categoryKey) {
-            currentCategory = categoryKey;
-            currentIndex = 0; // Mulai dari karya pertama kategori tersebut
-            updateModalContent();
-            document.getElementById('projectModal').style.display = 'flex';
-        }
+                <button type="button" class="admin-logout-btn" onclick="handleLogout()">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </button>
+            </aside>
 
-        function closeModal() {
-            document.getElementById('projectModal').style.display = 'none';
-        }
+            <!-- Main Content Area -->
+            <div class="admin-main">
+                <!-- Top Bar -->
+                <header class="admin-topbar">
+                    <button type="button" class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
 
-       // Fungsi untuk animasi Slide saat ganti gambar
-        function triggerAnimation(direction) {
-            const imgEl = document.getElementById('modalImg');
-            
-            // Hapus class animasi lama
-            imgEl.classList.remove('slide-next-anim', 'slide-prev-anim');
-            
-            // Trik rahasia: Paksa browser mereset animasi (Reflow)
-            void imgEl.offsetWidth; 
-            
-            // Tambahkan animasi sesuai arah klik
-            if (direction === 'next') {
-                imgEl.classList.add('slide-next-anim');
-            } else {
-                imgEl.classList.add('slide-prev-anim');
-            }
-        }
+                    <div class="admin-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="adminSearchInput" placeholder="Search experiences, skills, achievements, projects..." oninput="handleAdminSearch(this.value)">
+                    </div>
 
-        // Fungsi Panah Kanan
-        function nextProject() {
-            currentIndex++;
-            if (currentIndex >= categoriesData[currentCategory].length) {
-                currentIndex = 0; // Balik ke awal
-            }
-            updateModalContent('next'); // Kasih tahu kalau ini geser ke kanan
-        }
+                    <div class="admin-topbar-right">
+                        <span class="admin-mode-badge local" id="adminModeBadge">Mode Lokal</span>
+                        <button type="button" class="admin-back-pill" onclick="closeAdminDashboard()">
+                            <i class="fa-solid fa-arrow-left"></i>
+                            <span>Portfolio</span>
+                        </button>
+                        <div class="admin-user-pill">
+                            <img id="adminTopAvatar" src="Source/poto/ripfan.webp" alt="Admin">
+                            <div class="admin-user-meta">
+                                <strong id="adminTopName">Rifan</strong>
+                                <span id="adminTopRole">Admin</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
 
-        // Fungsi Panah Kiri
-        function prevProject() {
-            currentIndex--;
-            if (currentIndex < 0) {
-                currentIndex = categoriesData[currentCategory].length - 1; // Balik ke akhir
-            }
-            updateModalContent('prev'); // Kasih tahu kalau ini geser ke kiri
-        }
+                <div id="adminErrorAlert" class="admin-error-alert hidden">
+                    <div class="admin-error-alert-content">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="adminErrorAlertText"></span>
+                    </div>
+                    <button type="button" onclick="clearAdminError()" aria-label="Tutup">&times;</button>
+                </div>
 
-        // Update isi Modal & Handle Animasi Loading
-        function updateModalContent(direction = 'next') {
-            const data = categoriesData[currentCategory][currentIndex];
-            
-            // 1. Update Teks Judul & Deskripsi
-            document.getElementById('modalTitle').textContent = data.title;
-            document.getElementById('modalDesc').textContent = data.desc;
-            
-            // 2. === BAGIAN ANIMASI & LOADING GAMBAR ===
-            const imgEl = document.getElementById('modalImg');
-            
-            // Hapus animasi lama & sembunyikan gambar sejenak biar efek Loading Shimmer kelihatan
-            imgEl.classList.remove('slide-next-anim', 'slide-prev-anim');
-            imgEl.style.opacity = '0'; 
-            
-            // Mulai mendownload gambar baru
-            imgEl.src = data.img;
+                <!-- Tab 1: Overview Dashboard -->
+                <div class="admin-tab-panel active" id="tab-overview">
+                    <div class="admin-welcome-banner">
+                        <div class="banner-text">
+                            <span class="banner-date" id="adminCurrentDate"></span>
+                            <h2>Welcome back, <span id="adminBannerName">Rifan</span>!</h2>
+                            <p>Always stay updated in your portfolio admin dashboard</p>
+                        </div>
+                        <div class="banner-illustration">
+                            <svg viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="35" cy="50" r="8" fill="#4FD1C5"/>
+                                <circle cx="190" cy="40" r="6" fill="#F6AD55"/>
+                                <circle cx="48" cy="140" r="7" fill="#68D391"/>
+                                <rect x="172" y="16" width="5" height="36" rx="2.5" fill="#FFFFFF"/>
+                                <rect x="92" y="14" width="38" height="12" rx="6" fill="#FFFFFF"/>
+                                <rect x="34" y="54" width="18" height="36" rx="9" fill="#071036"/>
+                                <rect x="168" y="54" width="18" height="36" rx="9" fill="#071036"/>
+                                <ellipse cx="110" cy="74" rx="64" ry="48" fill="#FFFFFF"/>
+                                <ellipse cx="110" cy="74" rx="52" ry="36" fill="#060A1E"/>
+                                <rect x="82" y="54" width="18" height="23" rx="8" fill="#829FE8"/>
+                                <rect x="120" y="54" width="18" height="23" rx="8" fill="#829FE8"/>
+                                <path d="M86 83 H134 C132 97 120 104 110 104 C100 104 88 97 86 83 Z" fill="#829FE8"/>
+                                <ellipse cx="50" cy="152" rx="13" ry="28" transform="rotate(30 50 152)" fill="#FFFFFF"/>
+                                <ellipse cx="170" cy="134" rx="13" ry="28" transform="rotate(28 170 134)" fill="#FFFFFF"/>
+                                <ellipse cx="110" cy="162" rx="40" ry="46" fill="#FFFFFF"/>
+                                <ellipse cx="110" cy="162" rx="24" ry="32" fill="#0A1238"/>
+                            </svg>
+                        </div>
+                    </div>
 
-            // 3. TUNGGU sampai gambar benar-benar selesai dimuat
-            imgEl.onload = function() {
-                // Trik rahasia memaksa browser mereset animasi
-                void imgEl.offsetWidth; 
-                
-                // Setelah gambar siap, baru jalankan animasi slide-nya!
-                if (direction === 'next') {
-                    imgEl.classList.add('slide-next-anim');
-                } else {
-                    imgEl.classList.add('slide-prev-anim');
-                }
-            };
-        }
-        function toggleMenu() {
-            const menu = document.getElementById('navMenu');
-            menu.classList.toggle('active');
-        }
-    </script>
-    <footer class="footer-section">
-        <h2 class="footer-title">Let’s Collaborate</h2>
+                    <div class="admin-overview-grid">
+                        <div class="admin-overview-left">
+                            <h3 class="admin-section-heading">Portfolio Overview</h3>
+                            <div class="admin-stat-cards">
+                                <div class="admin-stat-card" onclick="switchAdminTab('experiences')">
+                                    <div class="stat-icon-wrap purple-soft"><i class="fa-solid fa-briefcase"></i></div>
+                                    <strong id="statExpCount">0</strong>
+                                    <span>Experiences</span>
+                                </div>
+                                <div class="admin-stat-card highlighted" onclick="switchAdminTab('skills')">
+                                    <div class="stat-icon-wrap purple-mid"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                                    <strong id="statSkillCount">0</strong>
+                                    <span>Skills</span>
+                                </div>
+                                <div class="admin-stat-card" onclick="switchAdminTab('achievements')">
+                                    <div class="stat-icon-wrap purple-soft"><i class="fa-solid fa-award"></i></div>
+                                    <strong id="statAchCount">0</strong>
+                                    <span>Achievements</span>
+                                </div>
+                                <div class="admin-stat-card" onclick="switchAdminTab('projects')">
+                                    <div class="stat-icon-wrap purple-soft"><i class="fa-solid fa-folder-open"></i></div>
+                                    <strong id="statProjectCount">0</strong>
+                                    <span>Projects</span>
+                                </div>
+                            </div>
 
-        <div class="footer-links">
-            <a href="#">Home</a> <span class="divider">|</span>
-            <a href="#profil">Profil</a> <span class="divider">|</span>
-            <a href="#experiences">Exp</a> <span class="divider">|</span>
-            <a href="#skills">Skills</a> <span class="divider">|</span>
-            <a href="#project">Project</a>
+                            <div class="admin-section-header">
+                                <h3 class="admin-section-heading">Quick Management</h3>
+                            </div>
+                            <div class="admin-quick-cards">
+                                <div class="admin-quick-card active-border">
+                                    <div class="quick-card-info">
+                                        <h4>Add Achievement</h4>
+                                        <p>Certificates &amp; awards showcase</p>
+                                        <button type="button" class="btn-admin-pill" onclick="switchAdminTab('achievements')">Manage</button>
+                                    </div>
+                                    <div class="quick-card-art"><i class="fa-solid fa-award"></i></div>
+                                </div>
+                                <div class="admin-quick-card soft-bg">
+                                    <div class="quick-card-info">
+                                        <h4>Add Project &amp; Skill</h4>
+                                        <p>Showcase designs &amp; tools</p>
+                                        <button type="button" class="btn-admin-pill" onclick="switchAdminTab('projects')">Manage</button>
+                                    </div>
+                                    <div class="quick-card-art"><i class="fa-solid fa-palette"></i></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-overview-right">
+                            <div class="admin-section-header">
+                                <h3 class="admin-section-heading">Recent Items</h3>
+                                <a href="#" class="see-all-link" onclick="switchAdminTab('projects'); return false;">See all</a>
+                            </div>
+                            <div class="admin-notice-card" id="adminRecentFeed">
+                                <!-- Filled by JS -->
+                            </div>
+                            <button type="button" class="btn-seed-supabase hidden" id="btnSeedSupabase" onclick="seedDefaultDataToSupabase()">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Import Data Awal ke Supabase
+                            </button>
+                            <button type="button" class="btn-reset-default" id="btnResetLocal" onclick="resetDefaultPortfolioData()">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Data Lokal ke Default
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Manage Experiences -->
+                <div class="admin-tab-panel" id="tab-experiences">
+                    <div class="admin-panel-split">
+                        <div class="admin-form-card">
+                            <h3 id="expFormTitle">Tambah Experience</h3>
+                            <form id="expForm" onsubmit="saveExperience(event)">
+                                <input type="hidden" id="expEditId">
+                                <div class="form-group">
+                                    <label for="expCategory">Kategori</label>
+                                    <select id="expCategory" onchange="toggleCustomExpCategory()">
+                                        <option value="Education">Education</option>
+                                        <option value="Organization">Organization</option>
+                                        <option value="Work">Work</option>
+                                        <option value="Achievement">Achievement</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="expYear">Tahun / Periode</label>
+                                    <input type="text" id="expYear" placeholder="contoh: 2026 - Now" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="expTitle">Judul / Instansi</label>
+                                    <input type="text" id="expTitle" placeholder="contoh: BEM FMIPA UNNES" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="expSubtitle">Posisi / Jurusan</label>
+                                    <input type="text" id="expSubtitle" placeholder="contoh: Staff Media & Informasi" required>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-admin-primary" id="expSubmitBtn">Simpan Experience</button>
+                                    <button type="button" class="btn-admin-secondary hidden" id="expCancelEditBtn" onclick="cancelExpEdit()">Batal</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="admin-list-card">
+                            <div class="list-header">
+                                <h3>Daftar Experiences</h3>
+                                <span class="count-badge" id="expListBadge">0 items</span>
+                            </div>
+                            <div class="admin-items-list" id="adminExpList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Manage Skills -->
+                <div class="admin-tab-panel" id="tab-skills">
+                    <div class="admin-panel-split">
+                        <div class="admin-form-card">
+                            <h3 id="skillFormTitle">Tambah Skill</h3>
+                            <form id="skillForm" onsubmit="saveSkill(event)">
+                                <input type="hidden" id="skillEditId">
+                                <div class="form-group">
+                                    <label for="skillName">Nama Skill</label>
+                                    <input type="text" id="skillName" placeholder="contoh: Adobe Illustrator" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="skillDesc">Deskripsi (opsional)</label>
+                                    <textarea id="skillDesc" rows="3" placeholder="Catatan singkat skill (opsional)..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="skillIconUrl">URL / Path Ikon (opsional)</label>
+                                    <input type="text" id="skillIconUrl" placeholder="contoh: Source/poto/canvaaa.webp">
+                                </div>
+                                <div class="form-group">
+                                    <label for="skillIconFile">Atau Upload Gambar Ikon</label>
+                                    <input type="file" id="skillIconFile" accept="image/*" onchange="handleFileUploadPreview(this, 'skillIconPreview', 'skillIconData')">
+                                    <input type="hidden" id="skillIconData">
+                                    <div class="upload-preview-box hidden" id="skillIconPreviewBox">
+                                        <img id="skillIconPreview" src="" alt="Preview Ikon">
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-admin-primary" id="skillSubmitBtn">Simpan Skill</button>
+                                    <button type="button" class="btn-admin-secondary hidden" id="skillCancelEditBtn" onclick="cancelSkillEdit()">Batal</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="admin-list-card">
+                            <div class="list-header">
+                                <h3>Daftar Skills</h3>
+                                <span class="count-badge" id="skillListBadge">0 items</span>
+                            </div>
+                            <div class="admin-items-list" id="adminSkillList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Manage Achievements -->
+                <div class="admin-tab-panel" id="tab-achievements">
+                    <div class="admin-panel-split">
+                        <div class="admin-form-card">
+                            <h3 id="achFormTitle">Tambah Achievement</h3>
+                            <form id="achForm" onsubmit="saveAchievement(event)">
+                                <input type="hidden" id="achEditId">
+                                <div class="form-group">
+                                    <label for="achCategory">Kategori</label>
+                                    <select id="achCategory">
+                                        <option value="Certification">Certification</option>
+                                        <option value="Competition">Competition</option>
+                                        <option value="Award">Award</option>
+                                        <option value="Honors">Honors</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="achTitle">Nama Sertifikat / Penghargaan</label>
+                                    <input type="text" id="achTitle" placeholder="contoh: Juara 1 Desain Poster Nasional" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="achDesc">Deskripsi</label>
+                                    <textarea id="achDesc" rows="3" placeholder="Penyelenggara atau deskripsi singkat..." required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="achDate">Tanggal Diperoleh</label>
+                                    <input type="text" id="achDate" placeholder="contoh: Desember 2025" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="achImgUrl">URL / Path Gambar (opsional)</label>
+                                    <input type="text" id="achImgUrl" placeholder="contoh: Source/poto/...">
+                                </div>
+                                <div class="form-group">
+                                    <label for="achImgFile">Atau Upload Gambar Sertifikat</label>
+                                    <input type="file" id="achImgFile" accept="image/*" onchange="handleFileUploadPreview(this, 'achImgPreview', 'achImgData')">
+                                    <input type="hidden" id="achImgData">
+                                    <div class="upload-preview-box hidden" id="achImgPreviewBox">
+                                        <img id="achImgPreview" src="" alt="Preview Sertifikat">
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-admin-primary" id="achSubmitBtn">Simpan Achievement</button>
+                                    <button type="button" class="btn-admin-secondary hidden" id="achCancelEditBtn" onclick="cancelAchEdit()">Batal</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="admin-list-card">
+                            <div class="list-header">
+                                <h3>Daftar Achievements</h3>
+                                <span class="count-badge" id="achListBadge">0 items</span>
+                            </div>
+                            <div class="admin-items-list" id="adminAchList"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 5: Manage Projects -->
+                <div class="admin-tab-panel" id="tab-projects">
+                    <div class="admin-panel-split">
+                        <div class="admin-form-card">
+                            <h3 id="projectFormTitle">Tambah Project</h3>
+                            <form id="projectForm" onsubmit="saveProject(event)">
+                                <input type="hidden" id="projectEditId">
+                                <div class="form-group">
+                                    <label for="projectCategory">Kategori Project</label>
+                                    <select id="projectCategory">
+                                        <option value="logo">Logo</option>
+                                        <option value="socialMedia">Social Media</option>
+                                        <option value="poster">Poster</option>
+                                        <option value="printDesign">Print Design</option>
+                                        <option value="webDesign">Web Design</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="projectTitle">Judul Project</label>
+                                    <input type="text" id="projectTitle" placeholder="contoh: Poster Seminar Nasional" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="projectRole">Role</label>
+                                    <input type="text" id="projectRole" placeholder="contoh: Graphic Designer" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="projectTools">Tools</label>
+                                    <input type="text" id="projectTools" placeholder="contoh: Coreldraw, Photoshop">
+                                </div>
+                                <div class="form-group">
+                                    <label for="projectDesc">Deskripsi</label>
+                                    <textarea id="projectDesc" rows="3" placeholder="Deskripsi singkat project..." required></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="projectImgUrl">URL / Path Gambar</label>
+                                    <input type="text" id="projectImgUrl" placeholder="contoh: Source/poto/FMI KONSEP(9).webp">
+                                </div>
+                                <div class="form-group">
+                                    <label for="projectImgFile">Atau Upload Gambar Project</label>
+                                    <input type="file" id="projectImgFile" accept="image/*" onchange="handleFileUploadPreview(this, 'projectImgPreview', 'projectImgData')">
+                                    <input type="hidden" id="projectImgData">
+                                    <div class="upload-preview-box hidden" id="projectImgPreviewBox">
+                                        <img id="projectImgPreview" src="" alt="Preview Project">
+                                    </div>
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-admin-primary" id="projectSubmitBtn">Simpan Project</button>
+                                    <button type="button" class="btn-admin-secondary hidden" id="projectCancelEditBtn" onclick="cancelProjectEdit()">Batal</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="admin-list-card">
+                            <div class="list-header">
+                                <h3>Daftar Projects</h3>
+                                <span class="count-badge" id="projectListBadge">0 items</span>
+                            </div>
+                            <div class="admin-items-list" id="adminProjectList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+    </div>
 
-        <div class="footer-socials">
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=rifanahmad.a57@gmail.com" target="_blank"><i class="fa-solid fa-envelope"></i></a>
-            <a href="https://www.instagram.com/rifan_alfarobi" target="_blank"><i class="fa-brands fa-instagram"></i></a>
-            <a href="https://wa.me/6282316571327" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
-            <a href="https://www.linkedin.com/in/rifan-ahmad-alfarobi-687539378" target="_blank"><i class="fa-brands fa-linkedin"></i></a>
-        </div>
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="toast-notification hidden"></div>
 
-        <hr class="footer-line">
-        
-        <p class="footer-copyright">Copyright 2026</p>
-    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="Source/supabase-config.js"></script>
+    <script src="Source/app.js"></script>
 </body>
 </html>
