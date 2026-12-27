@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="Source/port.css?v=20261226d">
+    <link rel="stylesheet" href="Source/port.css?v=20261227f">
 </head>
 <body>
 
@@ -86,24 +86,19 @@
                 <div class="hero-mascot-col">
                     <div class="robot-wrapper">
                         <svg class="robot-svg" viewBox="0 0 320 380" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Rifan Robot Mascot">
-                            <defs>
-                                <filter id="robotShadow" x="-15%" y="-10%" width="130%" height="130%">
-                                    <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#070342" flood-opacity="0.16"/>
-                                </filter>
-                            </defs>
                             <!-- Ground shadow -->
                             <ellipse class="robot-ground-shadow" cx="160" cy="348" rx="76" ry="18" fill="#B8BCC8" opacity="0.75"/>
                             <!-- Floating Robot Group -->
-                            <g class="robot-body-float" filter="url(#robotShadow)">
+                            <g class="robot-body-float">
                                 <!-- Antenna -->
-                                <rect x="262" y="34" width="6" height="54" rx="3" fill="#FFFFFF"/>
+                                <rect x="262" y="34" width="6" height="54" rx="3" fill="#FFFFFF" stroke="#070342" stroke-opacity="0.34" stroke-width="1.8" paint-order="stroke"/>
                                 <!-- Top head knob -->
-                                <rect x="130" y="32" width="60" height="18" rx="9" fill="#FFFFFF"/>
+                                <rect x="130" y="32" width="60" height="18" rx="9" fill="#FFFFFF" stroke="#070342" stroke-opacity="0.34" stroke-width="2" paint-order="stroke"/>
                                 <!-- Left & Right Ear Pods -->
                                 <rect x="44" y="88" width="28" height="54" rx="14" fill="#071036"/>
                                 <rect x="248" y="88" width="28" height="54" rx="14" fill="#071036"/>
                                 <!-- Head Outer Shell -->
-                                <ellipse cx="160" cy="115" rx="98" ry="74" fill="#FFFFFF"/>
+                                <ellipse cx="160" cy="115" rx="98" ry="74" fill="#FFFFFF" stroke="#070342" stroke-opacity="0.34" stroke-width="2.2" paint-order="stroke"/>
                                 <!-- Face Screen -->
                                 <ellipse cx="160" cy="115" rx="80" ry="56" fill="#060A1E"/>
                                 <!-- Eyes -->
@@ -112,11 +107,11 @@
                                 <!-- Smile -->
                                 <path d="M122 128 C122 128 160 128 198 128 C196 149 178 160 160 160 C142 160 124 149 122 128 Z" fill="#829FE8"/>
                                 <!-- Left Arm -->
-                                <ellipse cx="66" cy="242" rx="19" ry="44" transform="rotate(34 66 242)" fill="#FFFFFF"/>
+                                <ellipse cx="66" cy="242" rx="19" ry="44" transform="rotate(34 66 242)" fill="#FFFFFF" stroke="#070342" stroke-opacity="0.34" stroke-width="2.2" paint-order="stroke"/>
                                 <!-- Right Waving Arm -->
-                                <ellipse class="robot-wave-arm" cx="250" cy="200" rx="19" ry="44" transform="rotate(32 250 200)" fill="#FFFFFF"/>
+                                <ellipse class="robot-wave-arm" cx="250" cy="200" rx="19" ry="44" transform="rotate(32 250 200)" fill="#FFFFFF" stroke="#070342" stroke-opacity="0.34" stroke-width="2.2" paint-order="stroke"/>
                                 <!-- Torso -->
-                                <ellipse cx="160" cy="256" rx="60" ry="72" fill="#FFFFFF"/>
+                                <ellipse cx="160" cy="256" rx="60" ry="72" fill="#FFFFFF" stroke="#070342" stroke-opacity="0.34" stroke-width="2.2" paint-order="stroke"/>
                                 <!-- Inner Core -->
                                 <ellipse cx="160" cy="256" rx="37" ry="50" fill="#0A1238"/>
                             </g>
@@ -185,7 +180,19 @@
                 <h2 class="project-main-title">Project</h2>
             </div>
 
-            <div class="project-filter-bar" id="projectFilterBar"></div>
+            <div class="project-filter-shell">
+                <button type="button" class="project-cat-arrow" id="projectCatPrev" onclick="shiftProjectCategories(-1)" aria-label="Kategori sebelumnya">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+                <div class="project-filter-bar" id="projectFilterBar"></div>
+                <button type="button" class="project-cat-arrow" id="projectCatNext" onclick="shiftProjectCategories(1)" aria-label="Kategori berikutnya">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                </button>
+            </div>
             <div class="project-grid-container" id="projectsContainer"></div>
         </section>
 
@@ -734,7 +741,7 @@
     <div id="toastNotification" class="toast-notification hidden"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="Source/supabase-config.js?v=20261226d"></script>
-    <script src="Source/app.js?v=20261226d"></script>
+    <script src="Source/supabase-config.js?v=20261227f"></script>
+    <script src="Source/app.js?v=20261227f"></script>
 </body>
 </html>

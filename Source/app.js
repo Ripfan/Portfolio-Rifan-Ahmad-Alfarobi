@@ -254,6 +254,8 @@ let accounts = loadAccounts();
 let currentUser = isLiveSupabase ? null : loadLocalSession();
 let adminSearchQuery = '';
 let activeProjectFilter = 'logo';
+let projectCategoryOffset = 0;
+const VISIBLE_PROJECT_CATEGORIES = 4;
 let isAddAccountMode = false;
 let currentProjectCategory = 'logo';
 let currentProjectIndex = 0;
@@ -604,7 +606,48 @@ async function seedDefaultDataToSupabase() {
 }
 
 // ================= INITIALIZATION =================
+const SECTION_HASHES = new Set(['#home', '#profil', '#experiences', '#achievements', '#project']);
+
+if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+}
+
+function resetScrollToHomeIfAppropriate() {
+    const hash = (window.location.hash || '').toLowerCase();
+    // Never touch Supabase OAuth callback hashes (#access_token=..., etc.)
+    if (hash && !SECTION_HASHES.has(hash)) return;
+
+    const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const isReload = navEntry ? navEntry.type === 'reload' : false;
+
+    if (!hash || isReload) {
+        if (hash && isReload) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+    resetScrollToHomeIfAppropriate();
+
+    // Smooth-scroll section links without polluting URL hash (so refresh always returns to Home)
+    document.querySelectorAll('.nav-link, .footer-links a, .btn-more').forEach((link) => {
+        link.addEventListener('click', (e) => {
+            const href = link.getAttribute('href') || '';
+            if (!href.startsWith('#')) return;
+            const target = document.querySelector(href);
+            if (!target) return;
+            e.preventDefault();
+            closeMobileMenu();
+            if (href === '#home') {
+                window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+            } else {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
     renderPortfolioAll();
     updateAuthUI();
     updateModeIndicators();
@@ -612,17 +655,25 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (isLiveSupabase) {
         await initSupabaseIntegration();
+        resetScrollToHomeIfAppropriate();
     }
 
-    window.addEventListener('scroll', () => {
-        const navbar = document.getElementById('mainNavbar');
-        if (!navbar) return;
-        if (window.scrollY > 60) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-    });
+    let scrollTicking = false;
+    window.addEventListener(
+        'scroll',
+        () => {
+            if (scrollTicking) return;
+            scrollTicking = true;
+            requestAnimationFrame(() => {
+                const navbar = document.getElementById('mainNavbar');
+                if (navbar) {
+                    navbar.classList.toggle('scrolled', window.scrollY > 60);
+                }
+                scrollTicking = false;
+            });
+        },
+        { passive: true }
+    );
 
     // Close profile dropdown and mobile nav menu when clicking outside
     document.addEventListener('click', (event) => {
@@ -655,7 +706,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     window.addEventListener('resize', () => {
-        updateProjectFilterIndicator();
+        initProjectFilterBar(false);
     });
 });
 
@@ -1097,7 +1148,7 @@ function renderSkills() {
     container.innerHTML = portfolioData.skills
         .map((skill) => {
             const iconHtml = skill.icon
-                ? `<img src="${escapeAttr(skill.icon)}" alt="${escapeAttr(skill.name)}" class="skill-pill-icon" onerror="this.style.display='none'">`
+                ? `<img src="${escapeAttr(skill.icon)}" alt="${escapeAttr(skill.name)}" class="skill-pill-icon" loading="lazy" decoding="async" onerror="this.style.display='none'">`
                 : `<span class="skill-pill-fallback"><i class="fa-solid fa-star"></i></span>`;
 
             return `
@@ -1140,7 +1191,7 @@ function renderAchievements() {
                             <div class="ach-img-box">
                                 ${
                                     ach.img
-                                        ? `<img src="${escapeAttr(ach.img)}" alt="${escapeAttr(ach.title)}">`
+                                        ? `<img src="${escapeAttr(ach.img)}" alt="${escapeAttr(ach.title)}" loading="lazy" decoding="async">`
                                         : `<div class="ach-img-placeholder"><i class="fa-solid fa-award"></i></div>`
                                 }
                             </div>
@@ -1160,7 +1211,13 @@ function renderAchievements() {
         .join('');
 }
 
-function initProjectFilterBar() {
+function getVisibleProjectCategoryCount() {
+    if (window.innerWidth <= 560) return 2;
+    if (window.innerWidth <= 768) return 3;
+    return VISIBLE_PROJECT_CATEGORIES;
+}
+
+function initProjectFilterBar(scrollBarIntoCenter = false) {
     const filterBar = document.getElementById('projectFilterBar');
     if (!filterBar) return;
 
@@ -1169,10 +1226,34 @@ function initProjectFilterBar() {
         activeProjectFilter = categoryKeys[0];
     }
 
-    if (!filterBar.querySelector('.project-filter-indicator')) {
+    const visibleCount = getVisibleProjectCategoryCount();
+    const maxOffset = Math.max(0, categoryKeys.length - visibleCount);
+    projectCategoryOffset = Math.max(0, Math.min(projectCategoryOffset, maxOffset));
+
+    // Keep active category inside the visible window
+    const activeIdx = categoryKeys.indexOf(activeProjectFilter);
+    if (activeIdx < projectCategoryOffset) {
+        projectCategoryOffset = activeIdx;
+    } else if (activeIdx >= projectCategoryOffset + visibleCount) {
+        projectCategoryOffset = activeIdx - visibleCount + 1;
+    }
+
+    const visibleKeys = categoryKeys.slice(
+        projectCategoryOffset,
+        projectCategoryOffset + visibleCount
+    );
+
+    const renderedKeys = Array.from(filterBar.querySelectorAll('.project-filter-btn')).map(
+        (btn) => btn.dataset.category
+    );
+    const needsRebuild =
+        renderedKeys.length !== visibleKeys.length ||
+        visibleKeys.some((k, idx) => renderedKeys[idx] !== k);
+
+    if (needsRebuild || !filterBar.querySelector('.project-filter-indicator')) {
         filterBar.innerHTML =
             '<span class="project-filter-indicator" aria-hidden="true"></span>' +
-            categoryKeys
+            visibleKeys
                 .map((key) => {
                     const meta = PROJECT_CATEGORY_META[key];
                     return `
@@ -1188,10 +1269,15 @@ function initProjectFilterBar() {
         btn.classList.toggle('active', btn.dataset.category === activeProjectFilter);
     });
 
-    requestAnimationFrame(() => updateProjectFilterIndicator());
+    const prevBtn = document.getElementById('projectCatPrev');
+    const nextBtn = document.getElementById('projectCatNext');
+    if (prevBtn) prevBtn.disabled = projectCategoryOffset <= 0;
+    if (nextBtn) nextBtn.disabled = projectCategoryOffset >= maxOffset;
+
+    requestAnimationFrame(() => updateProjectFilterIndicator(scrollBarIntoCenter));
 }
 
-function updateProjectFilterIndicator() {
+function updateProjectFilterIndicator(scrollBarIntoCenter = false) {
     const filterBar = document.getElementById('projectFilterBar');
     if (!filterBar) return;
     const indicator = filterBar.querySelector('.project-filter-indicator');
@@ -1199,7 +1285,6 @@ function updateProjectFilterIndicator() {
     const buttons = Array.from(filterBar.querySelectorAll('.project-filter-btn'));
     if (!indicator || !activeBtn || buttons.length === 0) return;
 
-    // Detect if filter buttons wrapped onto multiple lines on narrow screens
     const firstTop = buttons[0].offsetTop;
     const isWrapped = buttons.some((b) => Math.abs(b.offsetTop - firstTop) > 4);
     filterBar.classList.toggle('wrapped', isWrapped);
@@ -1213,16 +1298,43 @@ function updateProjectFilterIndicator() {
     indicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
     indicator.style.opacity = '1';
 
-    if (filterBar.scrollWidth > filterBar.clientWidth) {
-        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    // Scroll ONLY horizontally inside #projectFilterBar (never use scrollIntoView which jumps the mobile page)
+    if (scrollBarIntoCenter && filterBar.scrollWidth > filterBar.clientWidth) {
+        const targetLeft = activeBtn.offsetLeft - (filterBar.clientWidth - activeBtn.offsetWidth) / 2;
+        filterBar.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
     }
 }
 
-function renderProjects(animateDirection = 0) {
+function shiftProjectCategories(delta) {
+    const categoryKeys = Object.keys(PROJECT_CATEGORY_META);
+    const visibleCount = getVisibleProjectCategoryCount();
+    const maxOffset = Math.max(0, categoryKeys.length - visibleCount);
+    const nextOffset = Math.max(0, Math.min(maxOffset, projectCategoryOffset + delta));
+    if (nextOffset === projectCategoryOffset) return;
+
+    const oldActiveIdx = categoryKeys.indexOf(activeProjectFilter);
+    projectCategoryOffset = nextOffset;
+
+    const visibleKeys = categoryKeys.slice(
+        projectCategoryOffset,
+        projectCategoryOffset + visibleCount
+    );
+
+    let animateDir = 0;
+    if (!visibleKeys.includes(activeProjectFilter)) {
+        activeProjectFilter = delta > 0 ? visibleKeys[visibleKeys.length - 1] : visibleKeys[0];
+        const newActiveIdx = categoryKeys.indexOf(activeProjectFilter);
+        animateDir = newActiveIdx >= oldActiveIdx ? 1 : -1;
+    }
+
+    renderProjects(animateDir, true);
+}
+
+function renderProjects(animateDirection = 0, scrollBarIntoCenter = false) {
     const container = document.getElementById('projectsContainer');
     if (!container) return;
 
-    initProjectFilterBar();
+    initProjectFilterBar(scrollBarIntoCenter);
 
     const items = portfolioData.projects.filter((p) => p.category === activeProjectFilter);
     if (items.length === 0) {
@@ -1239,7 +1351,7 @@ function renderProjects(animateDirection = 0) {
             (item, idx) => `
             <button type="button" class="project-item-card ${animClass}" style="--card-delay:${Math.min(idx, 8) * 55}ms" onclick="openProjectDetail('${escapeAttr(item.id)}')">
                 <div class="project-thumb-box">
-                    <img src="${escapeAttr(item.img || DEFAULT_AVATAR_URL)}" alt="${escapeAttr(item.title)}">
+                    <img src="${escapeAttr(item.img || DEFAULT_AVATAR_URL)}" alt="${escapeAttr(item.title)}" loading="lazy" decoding="async">
                 </div>
                 <h3 class="project-item-title">${escapeHtml(item.title)}</h3>
                 <p class="project-item-desc">${escapeHtml(item.desc)}</p>
@@ -1257,7 +1369,7 @@ function setProjectFilter(categoryKey) {
     const direction = newIdx >= oldIdx ? 1 : -1;
 
     activeProjectFilter = categoryKey;
-    renderProjects(direction);
+    renderProjects(direction, true);
 }
 
 // ================= PROJECT MODAL =================
@@ -1321,16 +1433,21 @@ function updateModalContent(direction = 'next') {
     document.getElementById('modalCounter').textContent = `${currentProjectIndex + 1} / ${items.length}`;
 
     const imgEl = document.getElementById('modalImg');
+    const imgBox = imgEl.parentElement;
+    if (imgBox) imgBox.classList.add('is-loading');
     imgEl.classList.remove('slide-next-anim', 'slide-prev-anim');
     imgEl.style.opacity = '0';
     imgEl.onload = function () {
+        if (imgBox) imgBox.classList.remove('is-loading');
         void imgEl.offsetWidth;
         imgEl.style.opacity = '1';
         imgEl.classList.add(direction === 'next' ? 'slide-next-anim' : 'slide-prev-anim');
     };
     imgEl.onerror = function () {
+        if (imgBox) imgBox.classList.remove('is-loading');
         imgEl.style.opacity = '1';
     };
+    imgEl.decoding = 'async';
     imgEl.src = data.img || DEFAULT_AVATAR_URL;
 }
 
@@ -1554,7 +1671,7 @@ function renderAdminSkills() {
                 <div class="admin-item-main">
                     ${
                         item.icon
-                            ? `<img class="admin-item-thumb" src="${escapeAttr(item.icon)}" alt="${escapeAttr(item.name)}">`
+                            ? `<img class="admin-item-thumb" src="${escapeAttr(item.icon)}" alt="${escapeAttr(item.name)}" loading="lazy" decoding="async">`
                             : `<div class="admin-item-thumb" style="display:flex;align-items:center;justify-content:center;color:#070342;"><i class="fa-solid fa-star"></i></div>`
                     }
                     <div class="admin-item-text">
@@ -1716,7 +1833,7 @@ function renderAdminAchievements() {
                 <div class="admin-item-main">
                     ${
                         item.img
-                            ? `<img class="admin-item-thumb" src="${escapeAttr(item.img)}" alt="${escapeAttr(item.title)}">`
+                            ? `<img class="admin-item-thumb" src="${escapeAttr(item.img)}" alt="${escapeAttr(item.title)}" loading="lazy" decoding="async">`
                             : `<div class="admin-item-thumb" style="display:flex;align-items:center;justify-content:center;color:#070342;"><i class="fa-solid fa-award"></i></div>`
                     }
                     <div class="admin-item-text">
@@ -1882,7 +1999,7 @@ function renderAdminProjects() {
             (item) => `
             <div class="admin-item-row">
                 <div class="admin-item-main">
-                    <img class="admin-item-thumb" src="${escapeAttr(item.img || DEFAULT_AVATAR_URL)}" alt="${escapeAttr(item.title)}">
+                    <img class="admin-item-thumb" src="${escapeAttr(item.img || DEFAULT_AVATAR_URL)}" alt="${escapeAttr(item.title)}" loading="lazy" decoding="async">
                     <div class="admin-item-text">
                         <span class="admin-item-badge">${escapeHtml(PROJECT_CATEGORY_META[item.category]?.label || item.category)} • ${escapeHtml(item.role)}</span>
                         <h4>${escapeHtml(item.title)}</h4>
