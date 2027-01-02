@@ -196,8 +196,9 @@ function getPortfolioConfig() {
     return window.PORTFOLIO_CONFIG || {
         SUPABASE_URL: '',
         SUPABASE_ANON_KEY: '',
-        ADMIN_EMAIL: 'rifanahmad.a57@gmail.com',
-        STORAGE_BUCKET: 'portfolio-images'
+        ADMIN_EMAIL: 'rifanahmad1457@gmail.com',
+        STORAGE_BUCKET: 'portfolio-images',
+        ADMIN_PORTAL_SHA256: 'e132a8906195ba9bd7c4ba93bdfb84c21a750ee01177fc90a29670f4e34b6823'
     };
 }
 
@@ -256,7 +257,6 @@ let adminSearchQuery = '';
 let activeProjectFilter = 'logo';
 let projectCategoryOffset = 0;
 const VISIBLE_PROJECT_CATEGORIES = 4;
-let isAddAccountMode = false;
 let currentProjectCategory = 'logo';
 let currentProjectIndex = 0;
 
@@ -361,6 +361,11 @@ async function initSupabaseIntegration() {
     const { data: sessionData } = await supabaseClient.auth.getSession();
     currentUser = mapSupabaseUser(sessionData?.session?.user || null);
     updateAuthUI();
+
+    if (sessionStorage.getItem('rifan_admin_oauth_pending') === '1' && isAdminUser(currentUser)) {
+        sessionStorage.removeItem('rifan_admin_oauth_pending');
+        openAdminDashboard();
+    }
 
     // 2. Listen for auth state changes
     supabaseClient.auth.onAuthStateChange((_event, session) => {
@@ -658,6 +663,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         resetScrollToHomeIfAppropriate();
     }
 
+    await checkEncryptedAdminRoute();
+
     let scrollTicking = false;
     window.addEventListener(
         'scroll',
@@ -675,14 +682,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         { passive: true }
     );
 
-    // Close profile dropdown and mobile nav menu when clicking outside
+    // Close mobile nav menu when clicking outside
     document.addEventListener('click', (event) => {
-        const anchor = document.querySelector('.profile-menu-anchor');
-        const dropdown = document.getElementById('profileDropdown');
-        if (anchor && dropdown && !anchor.contains(event.target)) {
-            dropdown.classList.remove('open');
-        }
-
         const navMenu = document.getElementById('navMenu');
         const hamburger = document.getElementById('hamburgerBtn');
         if (
@@ -734,133 +735,123 @@ function updateModeIndicators() {
     }
 }
 
-// ================= AUTH & PROFILE UI =================
-function getEmptyAvatarMarkup() {
-    return `
-        <svg class="empty-avatar-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/>
-        </svg>
-    `;
+// ================= ENCRYPTED PORTAL ROUTE & AUTH =================
+function sha256FallbackHex(str) {
+    const utf8 = unescape(encodeURIComponent(str));
+    const bytes = [];
+    for (let i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+
+    const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const bitLen = bytes.length * 8;
+    bytes.push(0x80);
+    while ((bytes.length % 64) !== 56) bytes.push(0);
+    const hi = Math.floor(bitLen / 0x100000000);
+    const lo = bitLen >>> 0;
+    bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+    bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+
+    const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+    for (let i = 0; i < bytes.length; i += 64) {
+        const w = new Array(64);
+        for (let t = 0; t < 16; t++) {
+            const j = i + t * 4;
+            w[t] = (bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3];
+        }
+        for (let t = 16; t < 64; t++) {
+            const s0 = rotr(7, w[t - 15]) ^ rotr(18, w[t - 15]) ^ (w[t - 15] >>> 3);
+            const s1 = rotr(17, w[t - 2]) ^ rotr(19, w[t - 2]) ^ (w[t - 2] >>> 10);
+            w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+        }
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let t = 0; t < 64; t++) {
+            const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+            const ch = (e & f) ^ (~e & g);
+            const temp1 = (h + S1 + ch + K[t] + w[t]) | 0;
+            const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const temp2 = (S0 + maj) | 0;
+            h = g; g = f; f = e; e = (d + temp1) | 0;
+            d = c; c = b; b = a; a = (temp1 + temp2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    return H.map((v) => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
+async function sha256Hex(str) {
+    try {
+        if (window.crypto && window.crypto.subtle) {
+            const buf = new TextEncoder().encode(str);
+            const hashBuf = await window.crypto.subtle.digest('SHA-256', buf);
+            return Array.from(new Uint8Array(hashBuf))
+                .map((b) => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+    } catch (e) {
+        // Fallback for non-HTTPS contexts
+    }
+    return sha256FallbackHex(str);
+}
+
+async function checkEncryptedAdminRoute() {
+    const expectedHash = (getPortfolioConfig().ADMIN_PORTAL_SHA256 || '').trim().toLowerCase();
+    if (!expectedHash) return;
+
+    const searchParams = new URLSearchParams(window.location.search);
+    let token = searchParams.get('auth');
+
+    if (!token && window.location.hash && window.location.hash.includes('auth=')) {
+        const hashPart = window.location.hash.replace(/^#/, '');
+        token = new URLSearchParams(hashPart).get('auth');
+    }
+
+    if (!token) return;
+
+    const digest = await sha256Hex(token.trim());
+    // Immediately clean secret token from address bar
+    history.replaceState(null, '', window.location.pathname);
+
+    if (digest !== expectedHash) {
+        return;
+    }
+
+    if (currentUser && isAdminUser(currentUser)) {
+        openAdminDashboard();
+    } else {
+        openLoginView();
+    }
 }
 
 function updateAuthUI() {
-    const navAvatar = document.getElementById('navAvatar');
-    const navUsername = document.getElementById('navUsername');
-    const dropdownAvatar = document.getElementById('dropdownAvatar');
-    const dropdownName = document.getElementById('dropdownName');
-    const dropdownEmail = document.getElementById('dropdownEmail');
-    const dropdownRoleBadge = document.getElementById('dropdownRoleBadge');
-    const dropdownAdminBtn = document.getElementById('dropdownAdminBtn');
-    const dropdownQuickSwitch = document.getElementById('dropdownQuickSwitch');
-    const profileTrigger = document.getElementById('profileTrigger');
+    const adminTopName = document.getElementById('adminTopName');
+    const adminTopRole = document.getElementById('adminTopRole');
+    const adminBannerName = document.getElementById('adminBannerName');
 
     if (!currentUser) {
-        navAvatar.innerHTML = getEmptyAvatarMarkup();
-        navUsername.textContent = 'Rifan';
-        profileTrigger.title = 'Klik untuk Login';
-        if (dropdownAdminBtn) dropdownAdminBtn.classList.add('hidden');
-        if (dropdownRoleBadge) dropdownRoleBadge.classList.add('hidden');
-        if (dropdownQuickSwitch) dropdownQuickSwitch.classList.add('hidden');
-    } else {
-        const avatarSrc = currentUser.avatar || DEFAULT_AVATAR_URL;
-        const admin = isAdminUser(currentUser);
-
-        navAvatar.innerHTML = `<img src="${escapeAttr(avatarSrc)}" alt="${escapeAttr(currentUser.name)}" referrerpolicy="no-referrer">`;
-        navUsername.textContent = currentUser.name || 'Rifan';
-        profileTrigger.title = 'Menu Akun';
-
-        dropdownAvatar.innerHTML = `<img src="${escapeAttr(avatarSrc)}" alt="${escapeAttr(currentUser.name)}" referrerpolicy="no-referrer">`;
-        dropdownName.textContent = currentUser.name || 'Rifan';
-        dropdownEmail.textContent = currentUser.email || '';
-
-        if (dropdownAdminBtn) {
-            dropdownAdminBtn.classList.toggle('hidden', !admin);
-        }
-        if (dropdownRoleBadge) {
-            dropdownRoleBadge.textContent = admin ? 'Admin' : 'User';
-            dropdownRoleBadge.classList.remove('hidden');
-        }
-
-        renderDropdownQuickSwitch();
-
-        // Update Admin Topbar & Banner
-        const adminTopAvatar = document.getElementById('adminTopAvatar');
-        const adminTopName = document.getElementById('adminTopName');
-        const adminTopRole = document.getElementById('adminTopRole');
-        const adminBannerName = document.getElementById('adminBannerName');
-
-        if (adminTopAvatar) adminTopAvatar.src = avatarSrc;
-        if (adminTopName) adminTopName.textContent = currentUser.name || 'Rifan';
-        if (adminTopRole) adminTopRole.textContent = admin ? 'Admin' : 'Visitor';
-        if (adminBannerName) adminBannerName.textContent = currentUser.name || 'Rifan';
-    }
-}
-
-function renderDropdownQuickSwitch() {
-    const container = document.getElementById('dropdownQuickSwitch');
-    if (!container || !currentUser || isLiveSupabase) {
-        if (container) container.classList.add('hidden');
+        if (adminTopName) adminTopName.textContent = 'Rifan';
+        if (adminTopRole) adminTopRole.textContent = 'Admin';
+        if (adminBannerName) adminBannerName.textContent = 'Rifan';
         return;
     }
 
-    const otherAccounts = accounts.filter(
-        (acc) => acc.email.toLowerCase() !== (currentUser.email || '').toLowerCase()
-    );
-
-    if (otherAccounts.length === 0) {
-        container.classList.add('hidden');
-        return;
-    }
-
-    container.classList.remove('hidden');
-    container.innerHTML =
-        '<span class="dropdown-section-label">Ganti Akun</span>' +
-        otherAccounts
-            .map(
-                (acc) => `
-            <button type="button" class="dropdown-switch-btn" onclick="switchToAccount('${escapeAttr(acc.email)}')">
-                <img src="${escapeAttr(acc.avatar || DEFAULT_AVATAR_URL)}" alt="${escapeAttr(acc.name)}">
-                <div class="dropdown-switch-meta">
-                    <strong>${escapeHtml(acc.name)}</strong>
-                    <span>${escapeHtml(acc.email)}</span>
-                </div>
-            </button>
-        `
-            )
-            .join('');
+    const admin = isAdminUser(currentUser);
+    if (adminTopName) adminTopName.textContent = currentUser.name || 'Rifan';
+    if (adminTopRole) adminTopRole.textContent = admin ? 'Admin' : 'Visitor';
+    if (adminBannerName) adminBannerName.textContent = currentUser.name || 'Rifan';
 }
 
-function switchToAccount(email) {
-    const target = accounts.find((acc) => acc.email.toLowerCase() === email.toLowerCase());
-    if (!target) return;
-    document.getElementById('profileDropdown').classList.remove('open');
-    saveLocalSession(
-        {
-            name: target.name,
-            email: target.email,
-            avatar: target.avatar || DEFAULT_AVATAR_URL,
-            role: isEmailAdmin(target.email) ? 'Admin' : target.role || 'Visitor'
-        },
-        true
-    );
-    if (!isAdminUser(currentUser)) {
-        closeAdminDashboard();
-    }
-    showToast(`Beralih ke akun ${target.name}`);
-}
-
-function handleProfileClick() {
-    if (!currentUser) {
-        openLoginView();
-        return;
-    }
-    const dropdown = document.getElementById('profileDropdown');
-    dropdown.classList.toggle('open');
-}
-
-function openLoginView(addAccount = false) {
-    isAddAccountMode = Boolean(addAccount);
-    document.getElementById('profileDropdown').classList.remove('open');
+function openLoginView() {
     document.getElementById('loginForm').reset();
     document.getElementById('loginView').classList.remove('hidden');
     clearAuthErrors();
@@ -869,22 +860,13 @@ function openLoginView(addAccount = false) {
     const subheading = document.getElementById('authSubheading');
     const loginBtn = document.getElementById('loginSubmitBtn');
 
-    if (heading) {
-        heading.textContent = isAddAccountMode ? 'Tambahkan Akun' : 'Masuk ke Akun';
-    }
-    if (subheading) {
-        subheading.textContent = isAddAccountMode
-            ? 'Masuk dengan akun lain yang sudah terdaftar'
-            : 'Gunakan email atau akun Google yang terdaftar';
-    }
-    if (loginBtn) {
-        loginBtn.textContent = isAddAccountMode ? 'Masuk & Ganti Akun' : 'Masuk';
-    }
+    if (heading) heading.textContent = 'Masuk ke Admin';
+    if (subheading) subheading.textContent = 'Gunakan email atau akun Google yang terdaftar';
+    if (loginBtn) loginBtn.textContent = 'Masuk';
 }
 
 function closeLoginView() {
     document.getElementById('loginView').classList.add('hidden');
-    isAddAccountMode = false;
     clearAuthErrors();
 }
 
@@ -892,11 +874,6 @@ function handleAuthBackdropClick(event) {
     if (event.target.id === 'loginView') {
         closeLoginView();
     }
-}
-
-function openAddAccount() {
-    document.getElementById('profileDropdown').classList.remove('open');
-    openLoginView(true);
 }
 
 function clearAuthErrors() {
@@ -953,7 +930,16 @@ async function handleLoginSubmit(event) {
         }
         currentUser = mapSupabaseUser(data.user);
         updateAuthUI();
+        if (!isAdminUser(currentUser)) {
+            await supabaseClient.auth.signOut();
+            currentUser = null;
+            updateAuthUI();
+            errEl.textContent = 'Akses ditolak: akun ini bukan admin.';
+            errEl.classList.remove('hidden');
+            return;
+        }
         closeLoginView();
+        openAdminDashboard();
         showToast(`Selamat datang, ${currentUser.name}!`);
         return;
     }
@@ -979,11 +965,15 @@ async function handleLoginSubmit(event) {
         remember
     );
     closeLoginView();
+    if (isAdminUser(currentUser)) {
+        openAdminDashboard();
+    }
     showToast(`Selamat datang, ${matched.name}!`);
 }
 
 async function handleGoogleLogin() {
     if (isLiveSupabase) {
+        sessionStorage.setItem('rifan_admin_oauth_pending', '1');
         const redirectUrl = window.location.origin !== 'null'
             ? window.location.origin + window.location.pathname
             : window.location.href.split('#')[0];
@@ -995,6 +985,7 @@ async function handleGoogleLogin() {
             }
         });
         if (error) {
+            sessionStorage.removeItem('rifan_admin_oauth_pending');
             showToast(`Google Login error: ${error.message}`);
         }
         return;
@@ -1010,11 +1001,11 @@ async function handleGoogleLogin() {
     };
     saveLocalSession(googleUser, true);
     closeLoginView();
-    showToast('Login dengan Google (Mode Lokal) berhasil!');
+    openAdminDashboard();
+    showToast('Login dengan Google berhasil!');
 }
 
 async function handleLogout() {
-    document.getElementById('profileDropdown').classList.remove('open');
     if (isLiveSupabase) {
         await supabaseClient.auth.signOut();
         currentUser = null;
@@ -1023,7 +1014,8 @@ async function handleLogout() {
         saveLocalSession(null);
     }
     closeAdminDashboard();
-    showToast('Anda telah keluar (Sign Out).');
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    showToast('Anda telah keluar (Logout).');
 }
 
 // ================= ADMIN NAVIGATION =================
@@ -1033,11 +1025,9 @@ function openAdminDashboard() {
         return;
     }
     if (!isAdminUser(currentUser)) {
-        document.getElementById('profileDropdown').classList.remove('open');
         showToast('Akses ditolak: hanya akun Admin yang dapat membuka Dashboard Admin.');
         return;
     }
-    document.getElementById('profileDropdown').classList.remove('open');
     document.getElementById('portfolioView').classList.add('hidden');
     document.getElementById('adminView').classList.remove('hidden');
     updateModeIndicators();

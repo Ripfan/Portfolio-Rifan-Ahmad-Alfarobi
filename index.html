@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="Source/port.css?v=20261227f">
+    <link rel="stylesheet" href="Source/port.css?v=20270102a">
 </head>
 <body>
 
@@ -17,48 +17,9 @@
         <!-- Floating Pill Navbar -->
         <header class="navbar-wrapper">
             <div class="navbar" id="mainNavbar">
-                <div class="profile-menu-anchor">
-                    <button type="button" class="logo-section" id="profileTrigger" onclick="handleProfileClick()" title="Klik untuk Login / Menu Akun">
-                        <div class="logo-circle" id="navAvatar">
-                            <!-- Diisi via JS: kosong saat logged out, foto saat logged in -->
-                        </div>
-                        <span class="logo-text" id="navUsername">Rifan</span>
-                    </button>
-
-                    <!-- Profile Dropdown (Muncul setelah Login) -->
-                    <div class="profile-dropdown" id="profileDropdown">
-                        <div class="dropdown-user-header">
-                            <div class="dropdown-avatar" id="dropdownAvatar"></div>
-                            <div class="dropdown-user-info">
-                                <div class="dropdown-name-row">
-                                    <span class="dropdown-name" id="dropdownName">Rifan</span>
-                                    <span class="dropdown-role-badge hidden" id="dropdownRoleBadge">Admin</span>
-                                </div>
-                                <span class="dropdown-email" id="dropdownEmail">rifanahmad1457@gmail.com</span>
-                            </div>
-                        </div>
-
-                        <div id="dropdownQuickSwitch" class="dropdown-quick-switch hidden"></div>
-
-                        <div class="dropdown-menu-list">
-                            <button type="button" class="dropdown-item hidden" id="dropdownAdminBtn" onclick="openAdminDashboard()">
-                                <span class="dropdown-item-icon"><i class="fa-solid fa-sliders"></i></span>
-                                <span>Dashboard Admin</span>
-                            </button>
-                            <button type="button" class="dropdown-item" onclick="openAddAccount()">
-                                <span class="dropdown-item-icon"><i class="fa-solid fa-user-plus"></i></span>
-                                <span>Tambahkan akun</span>
-                            </button>
-                        </div>
-
-                        <div class="dropdown-separator"></div>
-
-                        <button type="button" class="dropdown-item dropdown-signout" onclick="handleLogout()">
-                            <span class="dropdown-item-icon signout"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
-                            <span>Sign Out</span>
-                        </button>
-                    </div>
-                </div>
+                <a href="#home" class="logo-section" aria-label="Rifan">
+                    <span class="logo-text">Rifan</span>
+                </a>
 
                 <button type="button" class="hamburger-icon" id="hamburgerBtn" onclick="toggleMenu()" aria-label="Toggle Menu">
                     <i class="fa-solid fa-bars"></i>
@@ -347,79 +308,71 @@
     <!-- ================= ADMIN DASHBOARD VIEW ================= -->
     <div id="adminView" class="admin-view hidden">
         <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" onclick="closeAdminSidebar()"></div>
-        <div class="admin-shell">
-            <!-- Left Sidebar -->
-            <aside class="admin-sidebar" id="adminSidebar">
-                <button type="button" class="admin-sidebar-close" onclick="closeAdminSidebar()" aria-label="Tutup Menu">
-                    <i class="fa-solid fa-xmark"></i>
+
+        <!-- Detached Fixed Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <button type="button" class="admin-sidebar-close" onclick="closeAdminSidebar()" aria-label="Tutup Menu">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="admin-brand-box">
+                <div class="admin-brand-icon">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <span class="admin-brand-title">Rifan Admin</span>
+            </div>
+
+            <nav class="admin-nav">
+                <button type="button" class="admin-nav-item active" data-tab="overview" onclick="switchAdminTab('overview')">
+                    <i class="fa-solid fa-table-columns"></i>
+                    <span>Dashboard</span>
                 </button>
-                <div class="admin-brand-box">
-                    <div class="admin-brand-icon">
-                        <i class="fa-solid fa-layer-group"></i>
-                    </div>
+                <button type="button" class="admin-nav-item" data-tab="experiences" onclick="switchAdminTab('experiences')">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>Experiences</span>
+                </button>
+                <button type="button" class="admin-nav-item" data-tab="skills" onclick="switchAdminTab('skills')">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Skills</span>
+                </button>
+                <button type="button" class="admin-nav-item" data-tab="achievements" onclick="switchAdminTab('achievements')">
+                    <i class="fa-solid fa-award"></i>
+                    <span>Achievements</span>
+                </button>
+                <button type="button" class="admin-nav-item" data-tab="projects" onclick="switchAdminTab('projects')">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>Projects</span>
+                </button>
+            </nav>
+
+            <button type="button" class="admin-logout-btn" onclick="handleLogout()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+        </aside>
+
+        <!-- Main Content Area (Directly on Canvas, No Outer Box) -->
+        <div class="admin-main">
+            <!-- Top Bar -->
+            <header class="admin-topbar">
+                <button type="button" class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()" aria-label="Buka Menu Sidebar">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div class="admin-search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="adminSearchInput" placeholder="Search experiences, skills, achievements, projects..." oninput="handleAdminSearch(this.value)">
                 </div>
 
-                <nav class="admin-nav">
-                    <button type="button" class="admin-nav-item active" data-tab="overview" onclick="switchAdminTab('overview')">
-                        <i class="fa-solid fa-table-columns"></i>
-                        <span>Dashboard</span>
-                    </button>
-                    <button type="button" class="admin-nav-item" data-tab="experiences" onclick="switchAdminTab('experiences')">
-                        <i class="fa-solid fa-briefcase"></i>
-                        <span>Experiences</span>
-                    </button>
-                    <button type="button" class="admin-nav-item" data-tab="skills" onclick="switchAdminTab('skills')">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>Skills</span>
-                    </button>
-                    <button type="button" class="admin-nav-item" data-tab="achievements" onclick="switchAdminTab('achievements')">
-                        <i class="fa-solid fa-award"></i>
-                        <span>Achievements</span>
-                    </button>
-                    <button type="button" class="admin-nav-item" data-tab="projects" onclick="switchAdminTab('projects')">
-                        <i class="fa-solid fa-folder-open"></i>
-                        <span>Projects</span>
-                    </button>
-                    <button type="button" class="admin-nav-item" onclick="closeAdminDashboard()">
-                        <i class="fa-solid fa-globe"></i>
-                        <span>Lihat Portfolio</span>
-                    </button>
-                </nav>
-
-                <button type="button" class="admin-logout-btn" onclick="handleLogout()">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>Logout</span>
-                </button>
-            </aside>
-
-            <!-- Main Content Area -->
-            <div class="admin-main">
-                <!-- Top Bar -->
-                <header class="admin-topbar">
-                    <button type="button" class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()">
-                        <i class="fa-solid fa-bars"></i>
-                    </button>
-
-                    <div class="admin-search-box">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="adminSearchInput" placeholder="Search experiences, skills, achievements, projects..." oninput="handleAdminSearch(this.value)">
-                    </div>
-
-                    <div class="admin-topbar-right">
-                        <span class="admin-mode-badge local" id="adminModeBadge">Mode Lokal</span>
-                        <button type="button" class="admin-back-pill" onclick="closeAdminDashboard()">
-                            <i class="fa-solid fa-arrow-left"></i>
-                            <span>Portfolio</span>
-                        </button>
-                        <div class="admin-user-pill">
-                            <img id="adminTopAvatar" src="Source/poto/ripfan.webp" alt="Admin">
-                            <div class="admin-user-meta">
-                                <strong id="adminTopName">Rifan</strong>
-                                <span id="adminTopRole">Admin</span>
-                            </div>
+                <div class="admin-topbar-right">
+                    <span class="admin-mode-badge local" id="adminModeBadge">Mode Lokal</span>
+                    <div class="admin-user-pill">
+                        <div class="admin-user-meta">
+                            <strong id="adminTopName">Rifan</strong>
+                            <span id="adminTopRole">Admin</span>
                         </div>
                     </div>
-                </header>
+                </div>
+            </header>
 
                 <div id="adminErrorAlert" class="admin-error-alert hidden">
                     <div class="admin-error-alert-content">
@@ -733,7 +686,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
         </div>
     </div>
 
@@ -741,7 +693,7 @@
     <div id="toastNotification" class="toast-notification hidden"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="Source/supabase-config.js?v=20261227f"></script>
-    <script src="Source/app.js?v=20261227f"></script>
+    <script src="Source/supabase-config.js?v=20270102a"></script>
+    <script src="Source/app.js?v=20270102a"></script>
 </body>
 </html>
