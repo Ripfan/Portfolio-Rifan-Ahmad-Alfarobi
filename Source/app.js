@@ -7,6 +7,9 @@ let portfolioData = Shared.loadLocalPortfolioData();
 let activeProjectFilter = 'logo';
 let projectCategoryOffset = 0;
 const VISIBLE_PROJECT_CATEGORIES = 4;
+const INITIAL_GRID_LIMIT = 3;
+const expandedAchCategories = new Set();
+const expandedProjectCategories = new Set();
 let currentProjectCategory = 'logo';
 let currentProjectIndex = 0;
 
@@ -190,6 +193,24 @@ function renderSkills() {
         .join('');
 }
 
+function toggleAchCategoryExpand(category) {
+    if (expandedAchCategories.has(category)) {
+        expandedAchCategories.delete(category);
+    } else {
+        expandedAchCategories.add(category);
+    }
+    renderAchievements();
+}
+
+function toggleProjectCategoryExpand(category) {
+    if (expandedProjectCategories.has(category)) {
+        expandedProjectCategories.delete(category);
+    } else {
+        expandedProjectCategories.add(category);
+    }
+    renderProjects(0, false);
+}
+
 function renderAchievements() {
     const container = document.getElementById('achievementsContainer');
     if (!container) return;
@@ -208,12 +229,26 @@ function renderAchievements() {
     });
 
     container.innerHTML = Object.entries(grouped)
-        .map(
-            ([category, items]) => `
+        .map(([category, items]) => {
+            const isExpanded = expandedAchCategories.has(category);
+            const visibleItems = isExpanded ? items : items.slice(0, INITIAL_GRID_LIMIT);
+            const hasMore = items.length > INITIAL_GRID_LIMIT;
+            const moreBtnHtml = hasMore
+                ? `<div class="section-more-wrap">
+                        <button type="button" class="btn-show-more" onclick="toggleAchCategoryExpand('${Shared.escapeAttr(category)}')">
+                            <span>${isExpanded ? 'Tampilkan Lebih Sedikit' : 'Selengkapnya'}</span>
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="${isExpanded ? 'rotated' : ''}" aria-hidden="true">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                   </div>`
+                : '';
+
+            return `
             <div class="ach-group">
                 <h3 class="ach-category-title">${Shared.escapeHtml(category)}</h3>
                 <div class="ach-grid">
-                    ${items
+                    ${visibleItems
                         .map(
                             (ach) => `
                         <article class="ach-card">
@@ -234,9 +269,10 @@ function renderAchievements() {
                         )
                         .join('')}
                 </div>
+                ${moreBtnHtml}
             </div>
-        `
-        )
+        `;
+        })
         .join('');
 }
 
@@ -359,6 +395,7 @@ function shiftProjectCategories(delta) {
 
 function renderProjects(animateDirection = 0, scrollBarIntoCenter = false) {
     const container = document.getElementById('projectsContainer');
+    const moreWrap = document.getElementById('projectsMoreWrap');
     if (!container) return;
 
     initProjectFilterBar(scrollBarIntoCenter);
@@ -366,14 +403,21 @@ function renderProjects(animateDirection = 0, scrollBarIntoCenter = false) {
     const items = portfolioData.projects.filter((p) => p.category === activeProjectFilter);
     if (items.length === 0) {
         container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#5d658a;padding:30px 0;">Belum ada karya di kategori ini.</p>';
+        if (moreWrap) {
+            moreWrap.innerHTML = '';
+            moreWrap.classList.add('hidden');
+        }
         return;
     }
+
+    const isExpanded = expandedProjectCategories.has(activeProjectFilter);
+    const visibleItems = isExpanded ? items : items.slice(0, INITIAL_GRID_LIMIT);
 
     const enterX = animateDirection > 0 ? '26px' : animateDirection < 0 ? '-26px' : '0px';
     container.style.setProperty('--enter-x', enterX);
 
     const animClass = animateDirection !== 0 ? 'animating' : '';
-    container.innerHTML = items
+    container.innerHTML = visibleItems
         .map(
             (item, idx) => `
             <button type="button" class="project-item-card ${animClass}" style="--card-delay:${Math.min(idx, 8) * 55}ms" onclick="openProjectDetail('${Shared.escapeAttr(item.id)}')">
@@ -386,6 +430,23 @@ function renderProjects(animateDirection = 0, scrollBarIntoCenter = false) {
         `
         )
         .join('');
+
+    if (moreWrap) {
+        if (items.length > INITIAL_GRID_LIMIT) {
+            moreWrap.innerHTML = `
+                <button type="button" class="btn-show-more" onclick="toggleProjectCategoryExpand('${Shared.escapeAttr(activeProjectFilter)}')">
+                    <span>${isExpanded ? 'Tampilkan Lebih Sedikit' : 'Selengkapnya'}</span>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="${isExpanded ? 'rotated' : ''}" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </button>
+            `;
+            moreWrap.classList.remove('hidden');
+        } else {
+            moreWrap.innerHTML = '';
+            moreWrap.classList.add('hidden');
+        }
+    }
 }
 
 function setProjectFilter(categoryKey) {
