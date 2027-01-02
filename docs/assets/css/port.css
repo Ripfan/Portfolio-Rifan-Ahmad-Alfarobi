@@ -770,6 +770,22 @@ body {
     animation-delay: var(--card-delay, 0ms);
 }
 
+.project-item-card:nth-child(2) { --card-delay: 55ms; }
+.project-item-card:nth-child(3) { --card-delay: 110ms; }
+.project-item-card:nth-child(4) { --card-delay: 165ms; }
+.project-item-card:nth-child(5) { --card-delay: 220ms; }
+.project-item-card:nth-child(6) { --card-delay: 275ms; }
+.project-item-card:nth-child(7) { --card-delay: 330ms; }
+.project-item-card:nth-child(8) { --card-delay: 385ms; }
+.project-item-card:nth-child(n+9) { --card-delay: 440ms; }
+
+.empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    color: #5d658a;
+    padding: 30px 0;
+}
+
 @keyframes projectCardReveal {
     0% {
         opacity: 0;

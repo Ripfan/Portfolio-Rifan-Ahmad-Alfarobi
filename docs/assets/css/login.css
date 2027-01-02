@@ -20,7 +20,7 @@ textarea {
     --navy-hover: #0e086e;
     --periwinkle-top: #7484DF;
     --periwinkle-bottom: #5863C7;
-    --text-muted: #7C849A;
+    --text-muted: #59647b;
     --line-color: #CBD5E1;
 }
 
@@ -35,7 +35,7 @@ body {
     background-color: #5ca4ec;
     background-image:
         linear-gradient(180deg, rgba(16, 42, 94, 0.08) 0%, rgba(7, 3, 66, 0.14) 100%),
-        url('poto/theme_water___sky_bulr_sky_blue__background__by_bankkokok_dm69e1v.webp');
+        url('../images/theme_water___sky_bulr_sky_blue__background__by_bankkokok_dm69e1v.webp');
     background-size: cover;
     background-position: center center;
     background-repeat: no-repeat;
@@ -281,7 +281,22 @@ body {
     text-decoration: underline;
 }
 
+.login-form > .remember-check {
+    font-size: 0.78rem;
+}
+
+.login-form > .forgot-text-btn {
+    color: #353c97;
+    font-size: 0.8rem;
+    padding-block: 4px;
+}
+
+.login-options-row {
+    flex-wrap: wrap;
+}
+
 .login-feedback {
+    margin-top: 16px;
     border-radius: 12px;
     padding: 9px 12px;
     font-size: 0.78rem;

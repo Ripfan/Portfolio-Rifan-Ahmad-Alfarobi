@@ -1,9 +1,11 @@
-// ================= PUBLIC PORTFOLIO CONTROLLER (READ-ONLY) =================
-const Shared = window.RifanShared;
-const supabaseClient = Shared.createSupabaseClientIfReady();
-const isLiveSupabase = Boolean(supabaseClient);
+import { renderExperiences, renderSkills, renderAchievements } from '../views/portfolio.js';
+import { createClient, getAdmin } from '../models/client.js';
+import * as Model from '../models/portfolio.js';
+import { bindActions, escapeHtml } from '../views/html.js';
 
-let portfolioData = Shared.loadLocalPortfolioData();
+const supabaseClient = createClient();
+const isLiveSupabase = Boolean(supabaseClient);
+let portfolioData = Model.DEFAULT_PORTFOLIO_DATA;
 let activeProjectFilter = 'logo';
 let projectCategoryOffset = 0;
 const VISIBLE_PROJECT_CATEGORIES = 4;
@@ -37,6 +39,15 @@ function resetScrollToHomeIfAppropriate() {
 
 document.addEventListener('DOMContentLoaded', async () => {
     resetScrollToHomeIfAppropriate();
+    bindActions(document.body, {
+        toggleMenu, closeModal, nextProject, prevProject, setProjectFilter, openProjectDetail,
+        toggleAchCategoryExpand, toggleProjectCategoryExpand,
+        shift: (value) => shiftProjectCategories(Number(value))
+    });
+    document.getElementById('projectModal').addEventListener('click', handleModalBackdropClick);
+    document.getElementById('skillsContainer').addEventListener('error', (event) => {
+        if (event.target.matches('img')) event.target.hidden = true;
+    }, true);
 
     document.querySelectorAll('.nav-link, .footer-links a, .btn-more').forEach((link) => {
         link.addEventListener('click', (e) => {
@@ -57,22 +68,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderPortfolioAll();
 
     if (isLiveSupabase) {
-        const [, adminCheck] = await Promise.all([
-            (async () => {
-                const res = await Shared.fetchPortfolioDataFromSupabase(supabaseClient);
-                if (!res.error && !res.empty && res.data) {
-                    portfolioData = {
-                        ...res.data,
-                        achievements: res.data.achievements === null
-                            ? (portfolioData.achievements || [])
-                            : res.data.achievements
-                    };
-                    renderPortfolioAll();
-                }
-            })(),
-            checkAndShowAdminReturnButton()
-        ]);
-        void adminCheck;
+        void checkAndShowAdminReturnButton();
+        const res = await Model.fetchPortfolioDataFromSupabase(supabaseClient);
+        if (!res.error && res.data) {
+            portfolioData = res.data;
+            renderPortfolioAll();
+        }
         resetScrollToHomeIfAppropriate();
     }
 
@@ -122,75 +123,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // ================= PORTFOLIO RENDERING =================
 function renderPortfolioAll() {
-    renderExperiences();
-    renderSkills();
-    renderAchievements();
+    renderExperiences(portfolioData);
+    renderSkills(portfolioData);
+    renderAchievements(portfolioData, expandedAchCategories, INITIAL_GRID_LIMIT);
     renderProjects();
-}
-
-function renderExperiences() {
-    const container = document.getElementById('experiencesContainer');
-    if (!container) return;
-
-    if (portfolioData.experiences.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:#64748b;">Belum ada data experience.</p>';
-        return;
-    }
-
-    const grouped = {};
-    portfolioData.experiences.forEach((item) => {
-        const cat = item.category || 'Other';
-        if (!grouped[cat]) grouped[cat] = [];
-        grouped[cat].push(item);
-    });
-
-    container.innerHTML = Object.entries(grouped)
-        .map(
-            ([category, items]) => `
-            <div class="exp-group">
-                <div class="exp-category-pill">${Shared.escapeHtml(category)}</div>
-                <div class="exp-grid">
-                    ${items
-                        .map(
-                            (exp) => `
-                        <div class="exp-item">
-                            <span class="exp-year-badge">${Shared.escapeHtml(exp.year)}</span>
-                            <h3 class="exp-title">${Shared.escapeHtml(exp.title)}</h3>
-                            <p class="exp-subtitle">${Shared.escapeHtml(exp.subtitle)}</p>
-                        </div>
-                    `
-                        )
-                        .join('')}
-                </div>
-            </div>
-        `
-        )
-        .join('');
-}
-
-function renderSkills() {
-    const container = document.getElementById('skillsContainer');
-    if (!container) return;
-
-    if (portfolioData.skills.length === 0) {
-        container.innerHTML = '<p style="color:#64748b;font-size:0.9rem;">Belum ada data skill.</p>';
-        return;
-    }
-
-    container.innerHTML = portfolioData.skills
-        .map((skill) => {
-            const iconHtml = skill.icon
-                ? `<img src="${Shared.escapeAttr(skill.icon)}" alt="${Shared.escapeAttr(skill.name)}" class="skill-pill-icon" loading="lazy" decoding="async" onerror="this.style.display='none'">`
-                : `<span class="skill-pill-fallback"><i class="fa-solid fa-star"></i></span>`;
-
-            return `
-                <div class="skill-pill" title="${Shared.escapeAttr(skill.desc || skill.name)}">
-                    ${iconHtml}
-                    <span>${Shared.escapeHtml(skill.name)}</span>
-                </div>
-            `;
-        })
-        .join('');
 }
 
 function toggleAchCategoryExpand(category) {
@@ -199,7 +135,7 @@ function toggleAchCategoryExpand(category) {
     } else {
         expandedAchCategories.add(category);
     }
-    renderAchievements();
+    renderAchievements(portfolioData, expandedAchCategories, INITIAL_GRID_LIMIT);
 }
 
 function toggleProjectCategoryExpand(category) {
@@ -209,71 +145,6 @@ function toggleProjectCategoryExpand(category) {
         expandedProjectCategories.add(category);
     }
     renderProjects(0, false);
-}
-
-function renderAchievements() {
-    const container = document.getElementById('achievementsContainer');
-    if (!container) return;
-
-    const list = portfolioData.achievements || [];
-    if (list.length === 0) {
-        container.innerHTML = '<p style="text-align:center;color:#64748b;">Belum ada data achievement.</p>';
-        return;
-    }
-
-    const grouped = {};
-    list.forEach((item) => {
-        const cat = item.category || 'Certification';
-        if (!grouped[cat]) grouped[cat] = [];
-        grouped[cat].push(item);
-    });
-
-    container.innerHTML = Object.entries(grouped)
-        .map(([category, items]) => {
-            const isExpanded = expandedAchCategories.has(category);
-            const visibleItems = isExpanded ? items : items.slice(0, INITIAL_GRID_LIMIT);
-            const hasMore = items.length > INITIAL_GRID_LIMIT;
-            const moreBtnHtml = hasMore
-                ? `<div class="section-more-wrap">
-                        <button type="button" class="btn-show-more" onclick="toggleAchCategoryExpand('${Shared.escapeAttr(category)}')">
-                            <span>${isExpanded ? 'Tampilkan Lebih Sedikit' : 'Selengkapnya'}</span>
-                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="${isExpanded ? 'rotated' : ''}" aria-hidden="true">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                        </button>
-                   </div>`
-                : '';
-
-            return `
-            <div class="ach-group">
-                <h3 class="ach-category-title">${Shared.escapeHtml(category)}</h3>
-                <div class="ach-grid">
-                    ${visibleItems
-                        .map(
-                            (ach) => `
-                        <article class="ach-card">
-                            <div class="ach-img-box">
-                                ${
-                                    ach.img
-                                        ? `<img src="${Shared.escapeAttr(ach.img)}" alt="${Shared.escapeAttr(ach.title)}" loading="lazy" decoding="async">`
-                                        : `<div class="ach-img-placeholder"><i class="fa-solid fa-award"></i></div>`
-                                }
-                            </div>
-                            <div class="ach-body">
-                                <h4 class="ach-title">${Shared.escapeHtml(ach.title)}</h4>
-                                <p class="ach-desc">${Shared.escapeHtml(ach.desc)}</p>
-                                <span class="ach-date">${Shared.escapeHtml(ach.date)}</span>
-                            </div>
-                        </article>
-                    `
-                        )
-                        .join('')}
-                </div>
-                ${moreBtnHtml}
-            </div>
-        `;
-        })
-        .join('');
 }
 
 function getVisibleProjectCategoryCount() {
@@ -286,7 +157,7 @@ function initProjectFilterBar(scrollBarIntoCenter = false) {
     const filterBar = document.getElementById('projectFilterBar');
     if (!filterBar) return;
 
-    const categoryKeys = Object.keys(Shared.PROJECT_CATEGORY_META);
+    const categoryKeys = Object.keys(Model.PROJECT_CATEGORY_META);
     if (!categoryKeys.includes(activeProjectFilter)) {
         activeProjectFilter = categoryKeys[0];
     }
@@ -319,10 +190,10 @@ function initProjectFilterBar(scrollBarIntoCenter = false) {
             '<span class="project-filter-indicator" aria-hidden="true"></span>' +
             visibleKeys
                 .map((key) => {
-                    const meta = Shared.PROJECT_CATEGORY_META[key];
+                    const meta = Model.PROJECT_CATEGORY_META[key];
                     return `
-                        <button type="button" class="project-filter-btn" data-category="${key}" onclick="setProjectFilter('${key}')">
-                            ${Shared.escapeHtml(meta.label)}
+                        <button type="button" class="project-filter-btn" data-category="${key}" data-action="setProjectFilter" data-value="${key}">
+                            ${escapeHtml(meta.label)}
                         </button>
                     `;
                 })
@@ -369,7 +240,7 @@ function updateProjectFilterIndicator(scrollBarIntoCenter = false) {
 }
 
 function shiftProjectCategories(delta) {
-    const categoryKeys = Object.keys(Shared.PROJECT_CATEGORY_META);
+    const categoryKeys = Object.keys(Model.PROJECT_CATEGORY_META);
     const visibleCount = getVisibleProjectCategoryCount();
     const maxOffset = Math.max(0, categoryKeys.length - visibleCount);
     const nextOffset = Math.max(0, Math.min(maxOffset, projectCategoryOffset + delta));
@@ -402,7 +273,7 @@ function renderProjects(animateDirection = 0, scrollBarIntoCenter = false) {
 
     const items = portfolioData.projects.filter((p) => p.category === activeProjectFilter);
     if (items.length === 0) {
-        container.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#5d658a;padding:30px 0;">Belum ada karya di kategori ini.</p>';
+        container.innerHTML = '<p class="empty-state">Belum ada karya di kategori ini.</p>';
         if (moreWrap) {
             moreWrap.innerHTML = '';
             moreWrap.classList.add('hidden');
@@ -419,13 +290,13 @@ function renderProjects(animateDirection = 0, scrollBarIntoCenter = false) {
     const animClass = animateDirection !== 0 ? 'animating' : '';
     container.innerHTML = visibleItems
         .map(
-            (item, idx) => `
-            <button type="button" class="project-item-card ${animClass}" style="--card-delay:${Math.min(idx, 8) * 55}ms" onclick="openProjectDetail('${Shared.escapeAttr(item.id)}')">
+            (item) => `
+            <button type="button" class="project-item-card ${animClass}" data-action="openProjectDetail" data-value="${escapeHtml(item.id)}">
                 <div class="project-thumb-box">
-                    <img src="${Shared.escapeAttr(item.img || Shared.DEFAULT_AVATAR_URL)}" alt="${Shared.escapeAttr(item.title)}" loading="lazy" decoding="async">
+                    <img src="${escapeHtml(Model.imageUrl(item.img || Model.DEFAULT_AVATAR_URL))}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async">
                 </div>
-                <h3 class="project-item-title">${Shared.escapeHtml(item.title)}</h3>
-                <p class="project-item-desc">${Shared.escapeHtml(item.desc)}</p>
+                <h3 class="project-item-title">${escapeHtml(item.title)}</h3>
+                <p class="project-item-desc">${escapeHtml(item.desc)}</p>
             </button>
         `
         )
@@ -434,7 +305,7 @@ function renderProjects(animateDirection = 0, scrollBarIntoCenter = false) {
     if (moreWrap) {
         if (items.length > INITIAL_GRID_LIMIT) {
             moreWrap.innerHTML = `
-                <button type="button" class="btn-show-more" onclick="toggleProjectCategoryExpand('${Shared.escapeAttr(activeProjectFilter)}')">
+                <button type="button" class="btn-show-more" data-action="toggleProjectCategoryExpand" data-value="${escapeHtml(activeProjectFilter)}">
                     <span>${isExpanded ? 'Tampilkan Lebih Sedikit' : 'Selengkapnya'}</span>
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="${isExpanded ? 'rotated' : ''}" aria-hidden="true">
                         <polyline points="6 9 12 15 18 9"></polyline>
@@ -451,7 +322,7 @@ function renderProjects(animateDirection = 0, scrollBarIntoCenter = false) {
 
 function setProjectFilter(categoryKey) {
     if (categoryKey === activeProjectFilter) return;
-    const categoryKeys = Object.keys(Shared.PROJECT_CATEGORY_META);
+    const categoryKeys = Object.keys(Model.PROJECT_CATEGORY_META);
     const oldIdx = categoryKeys.indexOf(activeProjectFilter);
     const newIdx = categoryKeys.indexOf(categoryKey);
     const direction = newIdx >= oldIdx ? 1 : -1;
@@ -536,7 +407,7 @@ function updateModalContent(direction = 'next') {
         imgEl.style.opacity = '1';
     };
     imgEl.decoding = 'async';
-    imgEl.src = data.img || Shared.DEFAULT_AVATAR_URL;
+    imgEl.src = Model.imageUrl(data.img || Model.DEFAULT_AVATAR_URL);
 }
 
 // ================= NAVIGATION & UTILITIES =================
@@ -563,17 +434,7 @@ function showToast(message) {
 async function checkAndShowAdminReturnButton() {
     if (!supabaseClient) return;
     try {
-        const { data: sessionData } = await supabaseClient.auth.getSession();
-        if (!sessionData || !sessionData.session) return;
-
-        const { data: userData, error } = await supabaseClient.auth.getUser();
-        const user = userData ? userData.user : null;
-        if (error || !user || !Shared.isEmailAdmin(user.email)) return;
-
-        const activeTabSession = sessionStorage.getItem('rifan_admin_session_active') === '1';
-        const rememberFlag = localStorage.getItem('rifan_admin_remember') !== '0';
-        if (!activeTabSession && !rememberFlag) return;
-
+        if (!await getAdmin(supabaseClient)) return;
         if (document.getElementById('adminReturnFab')) return;
 
         const btn = document.createElement('a');

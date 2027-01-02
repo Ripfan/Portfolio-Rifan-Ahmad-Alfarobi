@@ -1,0 +1,5 @@
+---
+layout: null
+permalink: /login/login-admin/
+---
+{% capture page_html %}{% include_relative docs/login/login-admin/index.html %}{% endcapture %}{{ page_html | replace: '../assets/', '../docs/assets/' | replace: 'app/controllers/', 'docs/app/controllers/' }}

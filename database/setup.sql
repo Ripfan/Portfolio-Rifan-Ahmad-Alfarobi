@@ -1,11 +1,7 @@
--- =========================================================================
--- SETUP DATABASE & KEAMANAN ADMIN UNTUK PORTFOLIO (SUPABASE SQL EDITOR)
--- =========================================================================
--- PETUNJUK:
--- 1. Ganti 'rifanahmad.a57@gmail.com' di bawah ini dengan EMAIL ADMIN kamu
---    (pastikan sama persis dengan ADMIN_EMAIL di Source/supabase-config.js).
--- 2. Copy seluruh isi file ini -> buka Supabase Dashboard -> SQL Editor -> Run.
--- =========================================================================
+-- Jalankan sebagai pemilik database di Supabase SQL Editor.
+-- Ganti GANTI_UUID_ADMIN di salinan editor dengan User UID dari Authentication > Users.
+-- Pastikan akun tepat sebelum menjalankan. Jangan commit ID pribadi ke repositori.
+begin;
 
 -- 1. TABEL EXPERIENCES
 create table if not exists public.experiences (
@@ -54,6 +50,7 @@ create table if not exists public.achievements (
 -- =========================================================================
 -- 5. GRANT AKSES & AKTIFKAN ROW LEVEL SECURITY (RLS)
 -- =========================================================================
+revoke all privileges on public.experiences, public.skills, public.projects, public.achievements from public, anon, authenticated;
 grant usage on schema public to anon, authenticated;
 grant select on public.experiences, public.skills, public.projects, public.achievements to anon, authenticated;
 grant insert, update, delete on public.experiences, public.skills, public.projects, public.achievements to authenticated;
@@ -68,11 +65,14 @@ create or replace function public.is_portfolio_admin()
 returns boolean
 language sql
 stable
+security invoker
+set search_path = ''
 as $$
-    select lower(coalesce(auth.jwt() ->> 'email', '')) = lower('rifanahmad1457@gmail.com');
+    select coalesce((select auth.uid()) = 'GANTI_UUID_ADMIN'::uuid, false);
 $$;
 
-grant execute on function public.is_portfolio_admin() to anon, authenticated;
+revoke all on function public.is_portfolio_admin() from public, anon;
+grant execute on function public.is_portfolio_admin() to authenticated;
 
 -- Policy PUBLIC READ (semua pengunjung boleh melihat isi portofolio)
 drop policy if exists "Public read experiences" on public.experiences;
@@ -95,7 +95,7 @@ create policy "Public read achievements"
     on public.achievements for select
     using (true);
 
--- Policy ADMIN WRITE (hanya ADMIN_EMAIL yang bisa tambah/edit/hapus)
+-- Policy ADMIN WRITE (hanya UID admin yang bisa tambah/edit/hapus)
 drop policy if exists "Admin insert experiences" on public.experiences;
 create policy "Admin insert experiences"
     on public.experiences for insert
@@ -175,14 +175,21 @@ create policy "Admin delete achievements"
 -- =========================================================================
 -- 5. STORAGE BUCKET UNTUK UPLOAD GAMBAR PROJECT & IKON SKILL
 -- =========================================================================
-insert into storage.buckets (id, name, public)
-values ('portfolio-images', 'portfolio-images', true)
-on conflict (id) do update set public = true;
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('portfolio-images', 'portfolio-images', true, 10485760,
+        array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set
+    public = excluded.public,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Public view portfolio images" on storage.objects;
-create policy "Public view portfolio images"
+-- A public image URL can still be read without allowing public bucket enumeration.
+drop policy if exists "Admin list portfolio images" on storage.objects;
+create policy "Admin list portfolio images"
     on storage.objects for select
-    using (bucket_id = 'portfolio-images');
+    to authenticated
+    using (bucket_id = 'portfolio-images' and public.is_portfolio_admin());
 
 drop policy if exists "Admin upload portfolio images" on storage.objects;
 create policy "Admin upload portfolio images"
@@ -203,3 +210,4 @@ create policy "Admin delete portfolio images"
     to authenticated
     using (bucket_id = 'portfolio-images' and public.is_portfolio_admin());
 
+commit;

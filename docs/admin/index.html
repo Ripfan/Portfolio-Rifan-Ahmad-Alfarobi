@@ -2,35 +2,24 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: https:; connect-src https://ksqxnocxxdpdvxlremdd.supabase.co; base-uri 'none'; object-src 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="../assets/favicon.svg">
     <title>Admin Dashboard - Rifan</title>
-    <style>
-        html.auth-checking,
-        html.auth-checking body {
-            background-color: #f4f7fe;
-        }
-        html.auth-checking #adminView {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-    </style>
-    <script>
-        document.documentElement.classList.add('auth-checking');
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../Source/admin.css?v=20270102e">
+    <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body>
-    <div id="adminView" class="admin-view">
-        <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" onclick="closeAdminSidebar()"></div>
+    <div id="adminView" class="admin-view" hidden>
+        <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" data-action="closeAdminSidebar"></div>
 
         <!-- Detached Top-Aligned Sidebar -->
         <aside class="admin-sidebar" id="adminSidebar">
-            <button type="button" class="admin-sidebar-close" onclick="closeAdminSidebar()" aria-label="Tutup Menu">
+            <button type="button" class="admin-sidebar-close" data-action="closeAdminSidebar" aria-label="Tutup Menu">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="18" y1="6" x2="6" y2="18"/>
                     <line x1="6" y1="6" x2="18" y2="18"/>
@@ -52,7 +41,7 @@
             </div>
 
             <nav class="admin-nav">
-                <button type="button" class="admin-nav-item active" data-tab="overview" onclick="switchAdminTab('overview')">
+                <button type="button" class="admin-nav-item active" data-tab="overview" data-action="tab" data-value="overview">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="3" y="3" width="7" height="7" rx="1"/>
                         <rect x="14" y="3" width="7" height="7" rx="1"/>
@@ -61,33 +50,33 @@
                     </svg>
                     <span>Dashboard</span>
                 </button>
-                <button type="button" class="admin-nav-item" data-tab="experiences" onclick="switchAdminTab('experiences')">
+                <button type="button" class="admin-nav-item" data-tab="experiences" data-action="tab" data-value="experiences">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
                         <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
                     </svg>
                     <span>Experiences</span>
                 </button>
-                <button type="button" class="admin-nav-item" data-tab="skills" onclick="switchAdminTab('skills')">
+                <button type="button" class="admin-nav-item" data-tab="skills" data-action="tab" data-value="skills">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
                     </svg>
                     <span>Skills</span>
                 </button>
-                <button type="button" class="admin-nav-item" data-tab="achievements" onclick="switchAdminTab('achievements')">
+                <button type="button" class="admin-nav-item" data-tab="achievements" data-action="tab" data-value="achievements">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="8" r="6"/>
                         <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
                     </svg>
                     <span>Achievements</span>
                 </button>
-                <button type="button" class="admin-nav-item" data-tab="projects" onclick="switchAdminTab('projects')">
+                <button type="button" class="admin-nav-item" data-tab="projects" data-action="tab" data-value="projects">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
                     </svg>
                     <span>Projects</span>
                 </button>
-                <button type="button" class="admin-nav-item" onclick="openPublicPortfolio()">
+                <button type="button" class="admin-nav-item" data-action="openPublicPortfolio">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
                         <line x1="8" y1="21" x2="16" y2="21"/>
@@ -98,7 +87,14 @@
             </nav>
 
             <div class="admin-sidebar-footer">
-                <button type="button" class="admin-logout-btn" onclick="handleLogout()">
+                <button type="button" class="admin-nav-item" data-action="openPasswordDialog" aria-haspopup="dialog">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="12" rx="3"/>
+                        <path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
+                    </svg>
+                    <span>Ganti kata sandi</span>
+                </button>
+                <button type="button" class="admin-logout-btn" data-action="handleLogout">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
                         <polyline points="16 17 21 12 16 7"/>
@@ -112,7 +108,7 @@
         <!-- Main Content Area (Clean Canvas, No Outer Box) -->
         <main class="admin-main">
             <header class="admin-topbar">
-                <button type="button" class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()" aria-label="Buka Menu Sidebar">
+                <button type="button" class="admin-mobile-menu-btn" data-action="toggleAdminSidebar" aria-label="Buka Menu Sidebar" aria-controls="adminSidebar" aria-expanded="false">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="3" y1="6" x2="21" y2="6"/>
                         <line x1="3" y1="12" x2="21" y2="12"/>
@@ -125,7 +121,7 @@
                         <circle cx="11" cy="11" r="8"/>
                         <line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
-                    <input type="text" id="adminSearchInput" placeholder="Search experiences, skills, achievements, projects..." oninput="handleAdminSearch(this.value)">
+                    <input type="text" id="adminSearchInput" placeholder="Search portfolio…" aria-label="Search portfolio">
                 </div>
 
                 <div class="admin-topbar-right">
@@ -148,7 +144,7 @@
                     </svg>
                     <span id="adminErrorAlertText"></span>
                 </div>
-                <button type="button" onclick="clearAdminError()" aria-label="Tutup">&times;</button>
+                <button type="button" data-action="clearAdminError" aria-label="Tutup">&times;</button>
             </div>
 
             <!-- Tab 1: Overview Dashboard -->
@@ -157,10 +153,10 @@
                     <div class="banner-text">
                         <span class="banner-date" id="adminCurrentDate"></span>
                         <h2>Welcome back, <span id="adminBannerName">Rifan</span>!</h2>
-                        <p>Always stay updated in your portfolio admin dashboard</p>
+                        <p>Manage your projects, experiences, skills and achievements.</p>
                     </div>
                     <div class="banner-illustration">
-                        <svg viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <svg viewBox="0 0 220 212" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <circle cx="35" cy="50" r="8" fill="#4FD1C5"/>
                             <circle cx="190" cy="40" r="6" fill="#F6AD55"/>
                             <circle cx="48" cy="140" r="7" fill="#68D391"/>
@@ -185,7 +181,7 @@
                     <div class="admin-overview-left">
                         <h3 class="admin-section-heading">Portfolio Overview</h3>
                         <div class="admin-stat-cards">
-                            <div class="admin-stat-card" onclick="switchAdminTab('experiences')">
+                            <button type="button" class="admin-stat-card" data-action="tab" data-value="experiences">
                                 <div class="stat-icon-wrap purple-soft">
                                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
@@ -194,8 +190,8 @@
                                 </div>
                                 <strong id="statExpCount">0</strong>
                                 <span>Experiences</span>
-                            </div>
-                            <div class="admin-stat-card" onclick="switchAdminTab('skills')">
+                            </button>
+                            <button type="button" class="admin-stat-card" data-action="tab" data-value="skills">
                                 <div class="stat-icon-wrap purple-mid">
                                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
@@ -203,8 +199,8 @@
                                 </div>
                                 <strong id="statSkillCount">0</strong>
                                 <span>Skills</span>
-                            </div>
-                            <div class="admin-stat-card" onclick="switchAdminTab('achievements')">
+                            </button>
+                            <button type="button" class="admin-stat-card" data-action="tab" data-value="achievements">
                                 <div class="stat-icon-wrap purple-soft">
                                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <circle cx="12" cy="8" r="6"/>
@@ -213,8 +209,8 @@
                                 </div>
                                 <strong id="statAchCount">0</strong>
                                 <span>Achievements</span>
-                            </div>
-                            <div class="admin-stat-card" onclick="switchAdminTab('projects')">
+                            </button>
+                            <button type="button" class="admin-stat-card" data-action="tab" data-value="projects">
                                 <div class="stat-icon-wrap purple-soft">
                                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
@@ -222,7 +218,7 @@
                                 </div>
                                 <strong id="statProjectCount">0</strong>
                                 <span>Projects</span>
-                            </div>
+                            </button>
                         </div>
 
                         <div class="admin-section-header">
@@ -233,7 +229,7 @@
                                 <div class="quick-card-info">
                                     <h4>Add Achievement</h4>
                                     <p>Certificates &amp; awards showcase</p>
-                                    <button type="button" class="btn-admin-pill" onclick="switchAdminTab('achievements')">Manage</button>
+                                    <button type="button" class="btn-admin-pill" data-action="tab" data-value="achievements">Manage</button>
                                 </div>
                                 <div class="quick-card-art">
                                     <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -244,9 +240,9 @@
                             </div>
                             <div class="admin-quick-card">
                                 <div class="quick-card-info">
-                                    <h4>Add Project &amp; Skill</h4>
-                                    <p>Showcase designs &amp; tools</p>
-                                    <button type="button" class="btn-admin-pill" onclick="switchAdminTab('projects')">Manage</button>
+                                    <h4>Add Project</h4>
+                                    <p>Showcase your latest work</p>
+                                    <button type="button" class="btn-admin-pill" data-action="tab" data-value="projects">Manage</button>
                                 </div>
                                 <div class="quick-card-art">
                                     <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -264,10 +260,10 @@
                     <div class="admin-overview-right">
                         <div class="admin-section-header">
                             <h3 class="admin-section-heading">Recent Items</h3>
-                            <a href="#" class="see-all-link" onclick="switchAdminTab('projects'); return false;">See all</a>
+                            <button type="button" class="see-all-link" data-action="tab" data-value="projects">View projects</button>
                         </div>
                         <div class="admin-notice-card" id="adminRecentFeed"></div>
-                        <button type="button" class="btn-seed-supabase hidden" id="btnSeedSupabase" onclick="seedDefaultDataToSupabase()">
+                        <button type="button" class="btn-seed-supabase hidden" id="btnSeedSupabase" data-action="seedDefaultDataToSupabase">
                             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <polyline points="16 16 12 12 8 16"/>
                                 <line x1="12" y1="12" x2="12" y2="21"/>
@@ -284,7 +280,7 @@
                 <div class="admin-panel-split">
                     <div class="admin-form-card">
                         <h3 id="expFormTitle">Tambah Experience</h3>
-                        <form id="expForm" onsubmit="saveExperience(event)">
+                        <form id="expForm">
                             <input type="hidden" id="expEditId">
                             <div class="form-group">
                                 <label for="expCategory">Kategori</label>
@@ -309,7 +305,7 @@
                             </div>
                             <div class="form-actions">
                                 <button type="submit" class="btn-admin-primary" id="expSubmitBtn">Simpan Experience</button>
-                                <button type="button" class="btn-admin-secondary hidden" id="expCancelEditBtn" onclick="cancelExpEdit()">Batal</button>
+                                <button type="button" class="btn-admin-secondary hidden" id="expCancelEditBtn" data-action="cancelExpEdit">Batal</button>
                             </div>
                         </form>
                     </div>
@@ -329,7 +325,7 @@
                 <div class="admin-panel-split">
                     <div class="admin-form-card">
                         <h3 id="skillFormTitle">Tambah Skill</h3>
-                        <form id="skillForm" onsubmit="saveSkill(event)">
+                        <form id="skillForm">
                             <input type="hidden" id="skillEditId">
                             <div class="form-group">
                                 <label for="skillName">Nama Skill</label>
@@ -341,11 +337,11 @@
                             </div>
                             <div class="form-group">
                                 <label for="skillIconUrl">URL / Path Ikon (opsional)</label>
-                                <input type="text" id="skillIconUrl" placeholder="contoh: Source/poto/canvaaa.webp">
+                                <input type="text" id="skillIconUrl" placeholder="contoh: assets/images/canvaaa.webp">
                             </div>
                             <div class="form-group">
                                 <label for="skillIconFile">Atau Upload Gambar Ikon</label>
-                                <input type="file" id="skillIconFile" accept="image/*" onchange="handleFileUploadPreview(this, 'skillIconPreview', 'skillIconData')">
+                                <input type="file" id="skillIconFile" accept="image/jpeg,image/png,image/webp" data-preview="skillIconPreview" data-field="skillIconData">
                                 <input type="hidden" id="skillIconData">
                                 <div class="upload-preview-box hidden" id="skillIconPreviewBox">
                                     <img id="skillIconPreview" src="" alt="Preview Ikon" width="84" height="84">
@@ -353,7 +349,7 @@
                             </div>
                             <div class="form-actions">
                                 <button type="submit" class="btn-admin-primary" id="skillSubmitBtn">Simpan Skill</button>
-                                <button type="button" class="btn-admin-secondary hidden" id="skillCancelEditBtn" onclick="cancelSkillEdit()">Batal</button>
+                                <button type="button" class="btn-admin-secondary hidden" id="skillCancelEditBtn" data-action="cancelSkillEdit">Batal</button>
                             </div>
                         </form>
                     </div>
@@ -373,7 +369,7 @@
                 <div class="admin-panel-split">
                     <div class="admin-form-card">
                         <h3 id="achFormTitle">Tambah Achievement</h3>
-                        <form id="achForm" onsubmit="saveAchievement(event)">
+                        <form id="achForm">
                             <input type="hidden" id="achEditId">
                             <div class="form-group">
                                 <label for="achCategory">Kategori</label>
@@ -398,11 +394,11 @@
                             </div>
                             <div class="form-group">
                                 <label for="achImgUrl">URL / Path Gambar (opsional)</label>
-                                <input type="text" id="achImgUrl" placeholder="contoh: Source/poto/...">
+                                <input type="text" id="achImgUrl" placeholder="contoh: assets/images/...">
                             </div>
                             <div class="form-group">
                                 <label for="achImgFile">Atau Upload Gambar Sertifikat</label>
-                                <input type="file" id="achImgFile" accept="image/*" onchange="handleFileUploadPreview(this, 'achImgPreview', 'achImgData')">
+                                <input type="file" id="achImgFile" accept="image/jpeg,image/png,image/webp" data-preview="achImgPreview" data-field="achImgData">
                                 <input type="hidden" id="achImgData">
                                 <div class="upload-preview-box hidden" id="achImgPreviewBox">
                                     <img id="achImgPreview" src="" alt="Preview Sertifikat" width="84" height="84">
@@ -410,7 +406,7 @@
                             </div>
                             <div class="form-actions">
                                 <button type="submit" class="btn-admin-primary" id="achSubmitBtn">Simpan Achievement</button>
-                                <button type="button" class="btn-admin-secondary hidden" id="achCancelEditBtn" onclick="cancelAchEdit()">Batal</button>
+                                <button type="button" class="btn-admin-secondary hidden" id="achCancelEditBtn" data-action="cancelAchEdit">Batal</button>
                             </div>
                         </form>
                     </div>
@@ -430,7 +426,7 @@
                 <div class="admin-panel-split">
                     <div class="admin-form-card">
                         <h3 id="projectFormTitle">Tambah Project</h3>
-                        <form id="projectForm" onsubmit="saveProject(event)">
+                        <form id="projectForm">
                             <input type="hidden" id="projectEditId">
                             <div class="form-group">
                                 <label for="projectCategory">Kategori Project</label>
@@ -460,11 +456,11 @@
                             </div>
                             <div class="form-group">
                                 <label for="projectImgUrl">URL / Path Gambar</label>
-                                <input type="text" id="projectImgUrl" placeholder="contoh: Source/poto/FMI KONSEP(9).webp">
+                                <input type="text" id="projectImgUrl" placeholder="contoh: assets/images/FMI KONSEP(9).webp">
                             </div>
                             <div class="form-group">
                                 <label for="projectImgFile">Atau Upload Gambar Project</label>
-                                <input type="file" id="projectImgFile" accept="image/*" onchange="handleFileUploadPreview(this, 'projectImgPreview', 'projectImgData')">
+                                <input type="file" id="projectImgFile" accept="image/jpeg,image/png,image/webp" data-preview="projectImgPreview" data-field="projectImgData">
                                 <input type="hidden" id="projectImgData">
                                 <div class="upload-preview-box hidden" id="projectImgPreviewBox">
                                     <img id="projectImgPreview" src="" alt="Preview Project" width="84" height="84">
@@ -472,7 +468,7 @@
                             </div>
                             <div class="form-actions">
                                 <button type="submit" class="btn-admin-primary" id="projectSubmitBtn">Simpan Project</button>
-                                <button type="button" class="btn-admin-secondary hidden" id="projectCancelEditBtn" onclick="cancelProjectEdit()">Batal</button>
+                                <button type="button" class="btn-admin-secondary hidden" id="projectCancelEditBtn" data-action="cancelProjectEdit">Batal</button>
                             </div>
                         </form>
                     </div>
@@ -488,14 +484,37 @@
             </div>
 
         </main>
+
+        <dialog id="passwordDialog" class="password-dialog" lang="id" aria-labelledby="passwordTitle" aria-describedby="passwordHint">
+            <form id="changePasswordForm" method="post">
+                <h2 id="passwordTitle">Ganti kata sandi</h2>
+                <p id="passwordHint">Gunakan minimal 12 karakter dan pilih kata sandi yang berbeda dari sebelumnya.</p>
+                <div class="form-group">
+                    <label for="currentPassword">Kata sandi saat ini</label>
+                    <input id="currentPassword" type="password" autocomplete="current-password" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">Kata sandi baru</label>
+                    <input id="newPassword" type="password" autocomplete="new-password" minlength="12" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Konfirmasi kata sandi baru</label>
+                    <input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required>
+                </div>
+                <label class="password-toggle"><input type="checkbox" id="showPasswords"> Tampilkan kata sandi</label>
+                <p id="passwordError" role="alert" hidden></p>
+                <div class="form-actions">
+                    <button type="button" class="btn-admin-secondary" id="cancelPassword">Batal</button>
+                    <button type="submit" class="btn-admin-primary">Simpan perubahan</button>
+                </div>
+            </form>
+        </dialog>
     </div>
 
-    <div id="toastNotification" class="toast-notification hidden"></div>
+    <div id="toastNotification" role="status" class="toast-notification hidden"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../Source/supabase-config.js?v=20270102e"></script>
-    <script src="../Source/portfolio-shared.js?v=20270102e"></script>
-    <script src="../Source/crypto-auth.js?v=20270102e"></script>
-    <script src="../Source/admin.js?v=20270102e"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"
+            integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+    <script type="module" src="../app/controllers/admin.js"></script>
 </body>
 </html>

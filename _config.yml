@@ -1,0 +1,9 @@
+# GitHub Pages currently builds main from the repository root.
+# Keep development files out of the published site.
+exclude:
+  - database
+  - tests
+  - README.md
+  - SECURITY.md
+  - .vscode
+  - node_modules
