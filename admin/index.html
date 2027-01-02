@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Dashboard - Rifan</title>
+    <style>
+        html.auth-checking,
+        html.auth-checking body {
+            background-color: #f4f7fe;
+        }
+        html.auth-checking #adminView {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+    </style>
+    <script>
+        document.documentElement.classList.add('auth-checking');
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../Source/admin.css?v=20270102d">
+</head>
+<body>
+    <div id="adminView" class="admin-view">
+        <div class="admin-sidebar-backdrop" id="adminSidebarBackdrop" onclick="closeAdminSidebar()"></div>
+
+        <!-- Detached Top-Aligned Sidebar -->
+        <aside class="admin-sidebar" id="adminSidebar">
+            <button type="button" class="admin-sidebar-close" onclick="closeAdminSidebar()" aria-label="Tutup Menu">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+
+            <div class="admin-brand-box">
+                <div class="admin-brand-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                        <polyline points="2 17 12 22 22 17"/>
+                        <polyline points="2 12 12 17 22 12"/>
+                    </svg>
+                </div>
+                <div class="admin-brand-meta">
+                    <span class="admin-brand-title">Rifan Admin</span>
+                    <span class="admin-brand-sub">Management Panel</span>
+                </div>
+            </div>
+
+            <nav class="admin-nav">
+                <button type="button" class="admin-nav-item active" data-tab="overview" onclick="switchAdminTab('overview')">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+                <button type="button" class="admin-nav-item" data-tab="experiences" onclick="switchAdminTab('experiences')">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                    </svg>
+                    <span>Experiences</span>
+                </button>
+                <button type="button" class="admin-nav-item" data-tab="skills" onclick="switchAdminTab('skills')">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                    </svg>
+                    <span>Skills</span>
+                </button>
+                <button type="button" class="admin-nav-item" data-tab="achievements" onclick="switchAdminTab('achievements')">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="8" r="6"/>
+                        <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                    </svg>
+                    <span>Achievements</span>
+                </button>
+                <button type="button" class="admin-nav-item" data-tab="projects" onclick="switchAdminTab('projects')">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+                    </svg>
+                    <span>Projects</span>
+                </button>
+                <button type="button" class="admin-nav-item" data-tab="portfolio" onclick="switchAdminTab('portfolio')">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                        <line x1="8" y1="21" x2="16" y2="21"/>
+                        <line x1="12" y1="17" x2="12" y2="21"/>
+                    </svg>
+                    <span>Portofolio</span>
+                </button>
+            </nav>
+
+            <div class="admin-sidebar-footer">
+                <button type="button" class="admin-logout-btn" onclick="handleLogout()">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area (Clean Canvas, No Outer Box) -->
+        <main class="admin-main">
+            <header class="admin-topbar">
+                <button type="button" class="admin-mobile-menu-btn" onclick="toggleAdminSidebar()" aria-label="Buka Menu Sidebar">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+
+                <div class="admin-search-box">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" id="adminSearchInput" placeholder="Search experiences, skills, achievements, projects..." oninput="handleAdminSearch(this.value)">
+                </div>
+
+                <div class="admin-topbar-right">
+                    <span class="admin-mode-badge local" id="adminModeBadge">Checking...</span>
+                    <div class="admin-user-pill">
+                        <div class="admin-user-meta">
+                            <strong id="adminTopName">Rifan</strong>
+                            <span id="adminTopRole">Admin</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div id="adminErrorAlert" class="admin-error-alert hidden">
+                <div class="admin-error-alert-content">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="adminErrorAlertText"></span>
+                </div>
+                <button type="button" onclick="clearAdminError()" aria-label="Tutup">&times;</button>
+            </div>
+
+            <!-- Tab 1: Overview Dashboard -->
+            <div class="admin-tab-panel active" id="tab-overview">
+                <div class="admin-welcome-banner">
+                    <div class="banner-text">
+                        <span class="banner-date" id="adminCurrentDate"></span>
+                        <h2>Welcome back, <span id="adminBannerName">Rifan</span>!</h2>
+                        <p>Always stay updated in your portfolio admin dashboard</p>
+                    </div>
+                    <div class="banner-illustration">
+                        <svg viewBox="0 0 220 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="35" cy="50" r="8" fill="#4FD1C5"/>
+                            <circle cx="190" cy="40" r="6" fill="#F6AD55"/>
+                            <circle cx="48" cy="140" r="7" fill="#68D391"/>
+                            <rect x="172" y="16" width="5" height="36" rx="2.5" fill="#FFFFFF"/>
+                            <rect x="92" y="14" width="38" height="12" rx="6" fill="#FFFFFF"/>
+                            <rect x="34" y="54" width="18" height="36" rx="9" fill="#071036"/>
+                            <rect x="168" y="54" width="18" height="36" rx="9" fill="#071036"/>
+                            <ellipse cx="110" cy="74" rx="64" ry="48" fill="#FFFFFF"/>
+                            <ellipse cx="110" cy="74" rx="52" ry="36" fill="#060A1E"/>
+                            <rect x="82" y="54" width="18" height="23" rx="8" fill="#829FE8"/>
+                            <rect x="120" y="54" width="18" height="23" rx="8" fill="#829FE8"/>
+                            <path d="M86 83 H134 C132 97 120 104 110 104 C100 104 88 97 86 83 Z" fill="#829FE8"/>
+                            <ellipse cx="50" cy="152" rx="13" ry="28" transform="rotate(30 50 152)" fill="#FFFFFF"/>
+                            <ellipse cx="170" cy="134" rx="13" ry="28" transform="rotate(28 170 134)" fill="#FFFFFF"/>
+                            <ellipse cx="110" cy="162" rx="40" ry="46" fill="#FFFFFF"/>
+                            <ellipse cx="110" cy="162" rx="24" ry="32" fill="#0A1238"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="admin-overview-grid">
+                    <div class="admin-overview-left">
+                        <h3 class="admin-section-heading">Portfolio Overview</h3>
+                        <div class="admin-stat-cards">
+                            <div class="admin-stat-card" onclick="switchAdminTab('experiences')">
+                                <div class="stat-icon-wrap purple-soft">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                                    </svg>
+                                </div>
+                                <strong id="statExpCount">0</strong>
+                                <span>Experiences</span>
+                            </div>
+                            <div class="admin-stat-card" onclick="switchAdminTab('skills')">
+                                <div class="stat-icon-wrap purple-mid">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                                    </svg>
+                                </div>
+                                <strong id="statSkillCount">0</strong>
+                                <span>Skills</span>
+                            </div>
+                            <div class="admin-stat-card" onclick="switchAdminTab('achievements')">
+                                <div class="stat-icon-wrap purple-soft">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="8" r="6"/>
+                                        <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                                    </svg>
+                                </div>
+                                <strong id="statAchCount">0</strong>
+                                <span>Achievements</span>
+                            </div>
+                            <div class="admin-stat-card" onclick="switchAdminTab('projects')">
+                                <div class="stat-icon-wrap purple-soft">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>
+                                    </svg>
+                                </div>
+                                <strong id="statProjectCount">0</strong>
+                                <span>Projects</span>
+                            </div>
+                        </div>
+
+                        <div class="admin-section-header">
+                            <h3 class="admin-section-heading">Quick Management</h3>
+                        </div>
+                        <div class="admin-quick-cards">
+                            <div class="admin-quick-card">
+                                <div class="quick-card-info">
+                                    <h4>Add Achievement</h4>
+                                    <p>Certificates &amp; awards showcase</p>
+                                    <button type="button" class="btn-admin-pill" onclick="switchAdminTab('achievements')">Manage</button>
+                                </div>
+                                <div class="quick-card-art">
+                                    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="8" r="6"/>
+                                        <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="admin-quick-card">
+                                <div class="quick-card-info">
+                                    <h4>Add Project &amp; Skill</h4>
+                                    <p>Showcase designs &amp; tools</p>
+                                    <button type="button" class="btn-admin-pill" onclick="switchAdminTab('projects')">Manage</button>
+                                </div>
+                                <div class="quick-card-art">
+                                    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                                        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                                        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                                        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="admin-overview-right">
+                        <div class="admin-section-header">
+                            <h3 class="admin-section-heading">Recent Items</h3>
+                            <a href="#" class="see-all-link" onclick="switchAdminTab('projects'); return false;">See all</a>
+                        </div>
+                        <div class="admin-notice-card" id="adminRecentFeed"></div>
+                        <button type="button" class="btn-seed-supabase hidden" id="btnSeedSupabase" onclick="seedDefaultDataToSupabase()">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="16 16 12 12 8 16"/>
+                                <line x1="12" y1="12" x2="12" y2="21"/>
+                                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+                            </svg>
+                            <span>Import Data Awal ke Supabase</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Manage Experiences -->
+            <div class="admin-tab-panel" id="tab-experiences">
+                <div class="admin-panel-split">
+                    <div class="admin-form-card">
+                        <h3 id="expFormTitle">Tambah Experience</h3>
+                        <form id="expForm" onsubmit="saveExperience(event)">
+                            <input type="hidden" id="expEditId">
+                            <div class="form-group">
+                                <label for="expCategory">Kategori</label>
+                                <select id="expCategory">
+                                    <option value="Education">Education</option>
+                                    <option value="Organization">Organization</option>
+                                    <option value="Work">Work</option>
+                                    <option value="Achievement">Achievement</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="expYear">Tahun / Periode</label>
+                                <input type="text" id="expYear" placeholder="contoh: 2026 - Now" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="expTitle">Judul / Instansi</label>
+                                <input type="text" id="expTitle" placeholder="contoh: BEM FMIPA UNNES" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="expSubtitle">Posisi / Jurusan</label>
+                                <input type="text" id="expSubtitle" placeholder="contoh: Staff Media & Informasi" required>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-admin-primary" id="expSubmitBtn">Simpan Experience</button>
+                                <button type="button" class="btn-admin-secondary hidden" id="expCancelEditBtn" onclick="cancelExpEdit()">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="admin-list-card">
+                        <div class="list-header">
+                            <h3>Daftar Experiences</h3>
+                            <span class="count-badge" id="expListBadge">0 items</span>
+                        </div>
+                        <div class="admin-items-list" id="adminExpList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Manage Skills -->
+            <div class="admin-tab-panel" id="tab-skills">
+                <div class="admin-panel-split">
+                    <div class="admin-form-card">
+                        <h3 id="skillFormTitle">Tambah Skill</h3>
+                        <form id="skillForm" onsubmit="saveSkill(event)">
+                            <input type="hidden" id="skillEditId">
+                            <div class="form-group">
+                                <label for="skillName">Nama Skill</label>
+                                <input type="text" id="skillName" placeholder="contoh: Adobe Illustrator" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="skillDesc">Deskripsi (opsional)</label>
+                                <textarea id="skillDesc" rows="3" placeholder="Catatan singkat skill (opsional)..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="skillIconUrl">URL / Path Ikon (opsional)</label>
+                                <input type="text" id="skillIconUrl" placeholder="contoh: Source/poto/canvaaa.webp">
+                            </div>
+                            <div class="form-group">
+                                <label for="skillIconFile">Atau Upload Gambar Ikon</label>
+                                <input type="file" id="skillIconFile" accept="image/*" onchange="handleFileUploadPreview(this, 'skillIconPreview', 'skillIconData')">
+                                <input type="hidden" id="skillIconData">
+                                <div class="upload-preview-box hidden" id="skillIconPreviewBox">
+                                    <img id="skillIconPreview" src="" alt="Preview Ikon" width="84" height="84">
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-admin-primary" id="skillSubmitBtn">Simpan Skill</button>
+                                <button type="button" class="btn-admin-secondary hidden" id="skillCancelEditBtn" onclick="cancelSkillEdit()">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="admin-list-card">
+                        <div class="list-header">
+                            <h3>Daftar Skills</h3>
+                            <span class="count-badge" id="skillListBadge">0 items</span>
+                        </div>
+                        <div class="admin-items-list" id="adminSkillList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Manage Achievements -->
+            <div class="admin-tab-panel" id="tab-achievements">
+                <div class="admin-panel-split">
+                    <div class="admin-form-card">
+                        <h3 id="achFormTitle">Tambah Achievement</h3>
+                        <form id="achForm" onsubmit="saveAchievement(event)">
+                            <input type="hidden" id="achEditId">
+                            <div class="form-group">
+                                <label for="achCategory">Kategori</label>
+                                <select id="achCategory">
+                                    <option value="Certification">Certification</option>
+                                    <option value="Competition">Competition</option>
+                                    <option value="Award">Award</option>
+                                    <option value="Honors">Honors</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="achTitle">Nama Sertifikat / Penghargaan</label>
+                                <input type="text" id="achTitle" placeholder="contoh: Juara 1 Desain Poster Nasional" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="achDesc">Deskripsi</label>
+                                <textarea id="achDesc" rows="3" placeholder="Penyelenggara atau deskripsi singkat..." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="achDate">Tanggal Diperoleh</label>
+                                <input type="text" id="achDate" placeholder="contoh: Desember 2025" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="achImgUrl">URL / Path Gambar (opsional)</label>
+                                <input type="text" id="achImgUrl" placeholder="contoh: Source/poto/...">
+                            </div>
+                            <div class="form-group">
+                                <label for="achImgFile">Atau Upload Gambar Sertifikat</label>
+                                <input type="file" id="achImgFile" accept="image/*" onchange="handleFileUploadPreview(this, 'achImgPreview', 'achImgData')">
+                                <input type="hidden" id="achImgData">
+                                <div class="upload-preview-box hidden" id="achImgPreviewBox">
+                                    <img id="achImgPreview" src="" alt="Preview Sertifikat" width="84" height="84">
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-admin-primary" id="achSubmitBtn">Simpan Achievement</button>
+                                <button type="button" class="btn-admin-secondary hidden" id="achCancelEditBtn" onclick="cancelAchEdit()">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="admin-list-card">
+                        <div class="list-header">
+                            <h3>Daftar Achievements</h3>
+                            <span class="count-badge" id="achListBadge">0 items</span>
+                        </div>
+                        <div class="admin-items-list" id="adminAchList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 5: Manage Projects -->
+            <div class="admin-tab-panel" id="tab-projects">
+                <div class="admin-panel-split">
+                    <div class="admin-form-card">
+                        <h3 id="projectFormTitle">Tambah Project</h3>
+                        <form id="projectForm" onsubmit="saveProject(event)">
+                            <input type="hidden" id="projectEditId">
+                            <div class="form-group">
+                                <label for="projectCategory">Kategori Project</label>
+                                <select id="projectCategory">
+                                    <option value="logo">Logo</option>
+                                    <option value="socialMedia">Social Media</option>
+                                    <option value="poster">Poster</option>
+                                    <option value="printDesign">Print Design</option>
+                                    <option value="webDesign">Web Design</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="projectTitle">Judul Project</label>
+                                <input type="text" id="projectTitle" placeholder="contoh: Poster Seminar Nasional" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="projectRole">Role</label>
+                                <input type="text" id="projectRole" placeholder="contoh: Graphic Designer" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="projectTools">Tools</label>
+                                <input type="text" id="projectTools" placeholder="contoh: Coreldraw, Photoshop">
+                            </div>
+                            <div class="form-group">
+                                <label for="projectDesc">Deskripsi</label>
+                                <textarea id="projectDesc" rows="3" placeholder="Deskripsi singkat project..." required></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="projectImgUrl">URL / Path Gambar</label>
+                                <input type="text" id="projectImgUrl" placeholder="contoh: Source/poto/FMI KONSEP(9).webp">
+                            </div>
+                            <div class="form-group">
+                                <label for="projectImgFile">Atau Upload Gambar Project</label>
+                                <input type="file" id="projectImgFile" accept="image/*" onchange="handleFileUploadPreview(this, 'projectImgPreview', 'projectImgData')">
+                                <input type="hidden" id="projectImgData">
+                                <div class="upload-preview-box hidden" id="projectImgPreviewBox">
+                                    <img id="projectImgPreview" src="" alt="Preview Project" width="84" height="84">
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-admin-primary" id="projectSubmitBtn">Simpan Project</button>
+                                <button type="button" class="btn-admin-secondary hidden" id="projectCancelEditBtn" onclick="cancelProjectEdit()">Batal</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="admin-list-card">
+                        <div class="list-header">
+                            <h3>Daftar Projects</h3>
+                            <span class="count-badge" id="projectListBadge">0 items</span>
+                        </div>
+                        <div class="admin-items-list" id="adminProjectList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 6: Live Portfolio Preview (Mounted On-Demand Only) -->
+            <div class="admin-tab-panel" id="tab-portfolio">
+                <div class="admin-preview-card">
+                    <div class="preview-toolbar">
+                        <div class="preview-title-group">
+                            <h3>Preview Portofolio</h3>
+                            <span>Tampilan langsung dari halaman publik</span>
+                        </div>
+                        <div class="preview-controls">
+                            <div class="preview-mode-group" role="group" aria-label="Ukuran layar preview">
+                                <button type="button" class="preview-mode-btn active" id="previewDesktopBtn" onclick="setPortfolioPreviewViewport('desktop')">Desktop</button>
+                                <button type="button" class="preview-mode-btn" id="previewMobileBtn" onclick="setPortfolioPreviewViewport('mobile')">Mobile</button>
+                            </div>
+                            <button type="button" class="preview-action-btn" onclick="refreshPortfolioPreview()">Refresh</button>
+                            <a href="../index.html" target="_blank" rel="noopener noreferrer" class="preview-open-link">Buka Tab Baru</a>
+                        </div>
+                    </div>
+                    <div class="preview-stage" id="portfolioPreviewStage"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toastNotification" class="toast-notification hidden"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../Source/supabase-config.js?v=20270102d"></script>
+    <script src="../Source/portfolio-shared.js?v=20270102d"></script>
+    <script src="../Source/crypto-auth.js?v=20270102d"></script>
+    <script src="../Source/admin.js?v=20270102d"></script>
+</body>
+</html>
