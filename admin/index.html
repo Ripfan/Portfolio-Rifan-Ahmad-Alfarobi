@@ -22,7 +22,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../Source/admin.css?v=20270102d">
+    <link rel="stylesheet" href="../Source/admin.css?v=20270102e">
 </head>
 <body>
     <div id="adminView" class="admin-view">
@@ -87,7 +87,7 @@
                     </svg>
                     <span>Projects</span>
                 </button>
-                <button type="button" class="admin-nav-item" data-tab="portfolio" onclick="switchAdminTab('portfolio')">
+                <button type="button" class="admin-nav-item" onclick="openPublicPortfolio()">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
                         <line x1="8" y1="21" x2="16" y2="21"/>
@@ -487,35 +487,15 @@
                 </div>
             </div>
 
-            <!-- Tab 6: Live Portfolio Preview (Mounted On-Demand Only) -->
-            <div class="admin-tab-panel" id="tab-portfolio">
-                <div class="admin-preview-card">
-                    <div class="preview-toolbar">
-                        <div class="preview-title-group">
-                            <h3>Preview Portofolio</h3>
-                            <span>Tampilan langsung dari halaman publik</span>
-                        </div>
-                        <div class="preview-controls">
-                            <div class="preview-mode-group" role="group" aria-label="Ukuran layar preview">
-                                <button type="button" class="preview-mode-btn active" id="previewDesktopBtn" onclick="setPortfolioPreviewViewport('desktop')">Desktop</button>
-                                <button type="button" class="preview-mode-btn" id="previewMobileBtn" onclick="setPortfolioPreviewViewport('mobile')">Mobile</button>
-                            </div>
-                            <button type="button" class="preview-action-btn" onclick="refreshPortfolioPreview()">Refresh</button>
-                            <a href="../index.html" target="_blank" rel="noopener noreferrer" class="preview-open-link">Buka Tab Baru</a>
-                        </div>
-                    </div>
-                    <div class="preview-stage" id="portfolioPreviewStage"></div>
-                </div>
-            </div>
         </main>
     </div>
 
     <div id="toastNotification" class="toast-notification hidden"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="../Source/supabase-config.js?v=20270102d"></script>
-    <script src="../Source/portfolio-shared.js?v=20270102d"></script>
-    <script src="../Source/crypto-auth.js?v=20270102d"></script>
-    <script src="../Source/admin.js?v=20270102d"></script>
+    <script src="../Source/supabase-config.js?v=20270102e"></script>
+    <script src="../Source/portfolio-shared.js?v=20270102e"></script>
+    <script src="../Source/crypto-auth.js?v=20270102e"></script>
+    <script src="../Source/admin.js?v=20270102e"></script>
 </body>
 </html>

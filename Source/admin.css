@@ -883,115 +883,6 @@ body {
     background: var(--accent-soft);
 }
 
-/* ================= LIVE PORTFOLIO PREVIEW PANEL ================= */
-.admin-preview-card {
-    background: #ffffff;
-    border-radius: 22px;
-    padding: 18px 20px;
-    box-shadow: 0 4px 16px rgba(7, 3, 66, 0.05);
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.preview-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.preview-title-group h3 {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--navy-dark);
-}
-
-.preview-title-group span {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-}
-
-.preview-controls {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.preview-mode-group {
-    display: inline-flex;
-    background: var(--bg-hero);
-    padding: 3px;
-    border-radius: 999px;
-}
-
-.preview-mode-btn {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: background-color 0.18s ease, color 0.18s ease;
-}
-
-.preview-mode-btn.active {
-    background: var(--navy-dark);
-    color: #ffffff;
-}
-
-.preview-action-btn,
-.preview-open-link {
-    border: 1.5px solid #e2e7f5;
-    background: #ffffff;
-    color: var(--navy-dark);
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 6px 14px;
-    border-radius: 999px;
-    cursor: pointer;
-    text-decoration: none;
-    transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.preview-action-btn:hover,
-.preview-open-link:hover {
-    border-color: var(--periwinkle);
-    background: var(--accent-soft);
-}
-
-.preview-stage {
-    background: var(--bg-hero);
-    border-radius: 16px;
-    padding: 14px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    min-height: 70vh;
-}
-
-.preview-iframe {
-    width: 100%;
-    height: 72vh;
-    border: 1px solid #dbe2f3;
-    border-radius: 14px;
-    background: #ffffff;
-    display: block;
-}
-
-.preview-iframe.mobile-mode {
-    width: 390px;
-    max-width: 100%;
-    height: 72vh;
-    border-width: 4px;
-    border-color: var(--navy-dark);
-    border-radius: 24px;
-}
-
 .toast-notification {
     position: fixed;
     bottom: 24px;
@@ -1120,8 +1011,7 @@ body {
     }
 
     .admin-form-card,
-    .admin-list-card,
-    .admin-preview-card {
+    .admin-list-card {
         padding: 14px;
         border-radius: 16px;
     }

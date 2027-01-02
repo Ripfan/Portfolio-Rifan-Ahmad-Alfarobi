@@ -1093,6 +1093,31 @@ body {
     animation: dropdownFade 0.2s ease;
 }
 
+/* Admin Return Button (Rendered Only When Admin Session Is Verified) */
+.admin-return-fab {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 2500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--navy-dark), var(--periwinkle));
+    color: #ffffff;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: 0 10px 26px rgba(7, 3, 66, 0.28);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.admin-return-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(7, 3, 66, 0.36);
+}
+
 /* ================= RESPONSIVE BREAKPOINTS ================= */
 @media (max-width: 768px) {
     /* Reduce GPU composite cost on mobile */
@@ -1305,6 +1330,13 @@ body {
         right: 14px;
         bottom: 14px;
         text-align: center;
+    }
+
+    .admin-return-fab {
+        bottom: 16px;
+        right: 16px;
+        padding: 10px 16px;
+        font-size: 0.82rem;
     }
 }
 

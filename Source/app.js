@@ -54,16 +54,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderPortfolioAll();
 
     if (isLiveSupabase) {
-        const res = await Shared.fetchPortfolioDataFromSupabase(supabaseClient);
-        if (!res.error && !res.empty && res.data) {
-            portfolioData = {
-                ...res.data,
-                achievements: res.data.achievements === null
-                    ? (portfolioData.achievements || [])
-                    : res.data.achievements
-            };
-            renderPortfolioAll();
-        }
+        const [, adminCheck] = await Promise.all([
+            (async () => {
+                const res = await Shared.fetchPortfolioDataFromSupabase(supabaseClient);
+                if (!res.error && !res.empty && res.data) {
+                    portfolioData = {
+                        ...res.data,
+                        achievements: res.data.achievements === null
+                            ? (portfolioData.achievements || [])
+                            : res.data.achievements
+                    };
+                    renderPortfolioAll();
+                }
+            })(),
+            checkAndShowAdminReturnButton()
+        ]);
+        void adminCheck;
         resetScrollToHomeIfAppropriate();
     }
 
@@ -491,4 +497,37 @@ function showToast(message) {
     toastTimer = setTimeout(() => {
         toast.classList.add('hidden');
     }, 3600);
+}
+
+async function checkAndShowAdminReturnButton() {
+    if (!supabaseClient) return;
+    try {
+        const { data: sessionData } = await supabaseClient.auth.getSession();
+        if (!sessionData || !sessionData.session) return;
+
+        const { data: userData, error } = await supabaseClient.auth.getUser();
+        const user = userData ? userData.user : null;
+        if (error || !user || !Shared.isEmailAdmin(user.email)) return;
+
+        const activeTabSession = sessionStorage.getItem('rifan_admin_session_active') === '1';
+        const rememberFlag = localStorage.getItem('rifan_admin_remember') !== '0';
+        if (!activeTabSession && !rememberFlag) return;
+
+        if (document.getElementById('adminReturnFab')) return;
+
+        const btn = document.createElement('a');
+        btn.id = 'adminReturnFab';
+        btn.className = 'admin-return-fab';
+        btn.href = 'admin/';
+        btn.innerHTML = `
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"/>
+                <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Dashboard Admin</span>
+        `;
+        document.body.appendChild(btn);
+    } catch (e) {
+        // Stay hidden for public visitors
+    }
 }

@@ -9,7 +9,6 @@ let portfolioData = isLiveSupabase
 let currentUser = null;
 let adminSearchQuery = '';
 let activeAdminTab = 'overview';
-let previewViewportMode = 'desktop';
 
 const ADMIN_PAGE_SIZE = 12;
 const visibleLimits = {
@@ -21,6 +20,7 @@ const visibleLimits = {
 const activePreviewUrls = new Map();
 
 const loginPageUrl = new URL('../login/login-admin/', window.location.href).href;
+const publicPortfolioUrl = new URL('../index.html', window.location.href).href;
 
 const ICON_SVGS = {
     pen: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
@@ -155,7 +155,6 @@ async function refreshAdminData() {
 }
 
 async function handleLogout() {
-    destroyPortfolioPreview();
     try {
         if (supabaseClient) {
             await supabaseClient.auth.signOut();
@@ -181,9 +180,6 @@ function unloadInactiveListDom(keepTab) {
             }
         }
     });
-    if (keepTab !== 'portfolio') {
-        destroyPortfolioPreview();
-    }
 }
 
 function switchAdminTab(tabName) {
@@ -215,9 +211,6 @@ function renderActiveAdminTab() {
             break;
         case 'projects':
             renderAdminProjects();
-            break;
-        case 'portfolio':
-            mountPortfolioPreview();
             break;
     }
 }
@@ -257,47 +250,15 @@ function setAdminCurrentDate() {
     });
 }
 
-// ================= ON-DEMAND PORTFOLIO PREVIEW =================
-function mountPortfolioPreview() {
-    const stage = document.getElementById('portfolioPreviewStage');
-    if (!stage) return;
-    let iframe = stage.querySelector('iframe');
-    if (!iframe) {
-        iframe = document.createElement('iframe');
-        iframe.className = previewViewportMode === 'mobile' ? 'preview-iframe mobile-mode' : 'preview-iframe';
-        iframe.title = 'Preview Portofolio Rifan';
-        iframe.src = '../index.html';
-        stage.appendChild(iframe);
-    }
-}
-
-function destroyPortfolioPreview() {
-    const stage = document.getElementById('portfolioPreviewStage');
-    if (!stage) return;
-    const iframe = stage.querySelector('iframe');
-    if (iframe) {
-        iframe.src = 'about:blank';
-        iframe.remove();
-    }
-}
-
-function setPortfolioPreviewViewport(mode) {
-    previewViewportMode = mode === 'mobile' ? 'mobile' : 'desktop';
-    document.getElementById('previewDesktopBtn')?.classList.toggle('active', previewViewportMode === 'desktop');
-    document.getElementById('previewMobileBtn')?.classList.toggle('active', previewViewportMode === 'mobile');
-    const iframe = document.querySelector('#portfolioPreviewStage iframe');
-    if (iframe) {
-        iframe.classList.toggle('mobile-mode', previewViewportMode === 'mobile');
-    }
-}
-
-function refreshPortfolioPreview() {
-    const iframe = document.querySelector('#portfolioPreviewStage iframe');
-    if (iframe) {
-        iframe.src = `../index.html?preview=${Date.now()}`;
+// ================= NAVIGATE TO PUBLIC PORTFOLIO PREVIEW =================
+function openPublicPortfolio() {
+    const authKeys = window.RifanCryptoAuth ? window.RifanCryptoAuth.AUTH_KEYS : null;
+    if (authKeys) {
+        sessionStorage.setItem(authKeys.ADMIN_ACTIVE, '1');
     } else {
-        mountPortfolioPreview();
+        sessionStorage.setItem('rifan_admin_session_active', '1');
     }
+    window.location.href = publicPortfolioUrl;
 }
 
 // ================= ERROR & STORAGE HELPERS =================
